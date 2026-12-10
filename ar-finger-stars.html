@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>AR Star Motion — 손가락 모션 인식 별자리 AR</title>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
@@ -56,10 +56,22 @@
 
     #webcam {
       position: absolute;
-      width: 1px;
-      height: 1px;
-      opacity: 0;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
       pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      background: #05070f;
+    }
+
+    #webcam.active {
+      opacity: 1;
+    }
+
+    #webcam.mirrored {
+      transform: scaleX(-1);
     }
 
     #ar-canvas {
@@ -68,6 +80,8 @@
       width: 100%;
       height: 100%;
       display: block;
+      z-index: 2;
+      pointer-events: none;
     }
 
     /* Subtle Ambient Vignette */
@@ -88,7 +102,10 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: clamp(12px, 2.2vw, 24px);
+      padding: max(clamp(12px, 2.2vw, 24px), env(safe-area-inset-top))
+               max(clamp(12px, 2.2vw, 24px), env(safe-area-inset-right))
+               max(clamp(12px, 2.2vw, 24px), env(safe-area-inset-bottom))
+               max(clamp(12px, 2.2vw, 24px), env(safe-area-inset-left));
     }
 
     /* Top Bar */
@@ -645,6 +662,68 @@
       display: block;
     }
 
+    .boot-status-pill {
+      margin-top: 12px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: rgba(125, 211, 252, 0.08);
+      border: 1px solid rgba(125, 211, 252, 0.22);
+      color: var(--accent-cyan);
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+
+    .boot-status-pill.ready {
+      background: rgba(110, 231, 183, 0.1);
+      border-color: rgba(110, 231, 183, 0.32);
+      color: var(--accent-emerald);
+    }
+
+    .inapp-banner {
+      display: none;
+      margin-bottom: 16px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(251, 146, 60, 0.14);
+      border: 1px solid rgba(251, 146, 60, 0.45);
+      color: #fed7aa;
+      font-size: 12.5px;
+      line-height: 1.5;
+      text-align: left;
+    }
+
+    .inapp-banner.visible {
+      display: block;
+    }
+
+    .inapp-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .inapp-btn {
+      flex: 1;
+      min-width: 130px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .inapp-btn.primary {
+      background: linear-gradient(135deg, #fb923c, #f97316);
+      border-color: transparent;
+      color: #0b0f1c;
+    }
+
     /* Toast Notification */
     .toast-container {
       position: fixed;
@@ -1053,12 +1132,18 @@
       .toast-container {
         top: 162px;
       }
+
+      .skillbook-drawer {
+        top: max(12px, env(safe-area-inset-top));
+        bottom: max(12px, env(safe-area-inset-bottom));
+        z-index: 35;
+      }
     }
   </style>
 </head>
 <body>
   <main id="ar-stage" aria-label="손가락 모션 인식 AR 캔버스">
-    <video id="webcam" autoplay playsinline muted></video>
+    <video id="webcam" autoplay playsinline webkit-playsinline muted class="mirrored"></video>
     <canvas id="ar-canvas"></canvas>
     <div class="stage-vignette" aria-hidden="true"></div>
   </main>
@@ -1154,6 +1239,16 @@
           <span>거울모드</span>
         </button>
 
+        <button id="btn-flip" class="dock-btn" type="button" title="전면/후면 카메라 전환">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 1l4 4-4 4" />
+            <path d="M3 11V9a4 4 0 0 1 4-4h14" />
+            <path d="M7 23l-4-4 4-4" />
+            <path d="M21 13v2a4 4 0 0 1-4 4H3" />
+          </svg>
+          <span>카메라 전환</span>
+        </button>
+
         <button id="btn-demo-toggle" class="dock-btn" type="button" aria-pressed="false" title="웹캠 없이 시뮬레이션 테스트">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
@@ -1221,6 +1316,17 @@
         </div>
       </div>
 
+      <div id="inapp-banner" class="inapp-banner" role="alert">
+        <div id="inapp-desc">
+          🚪 <strong>카카오톡·인스타그램 등 인앱 브라우저</strong>에서는 카메라가 차단될 수 있어요.<br />
+          <strong>Chrome 또는 Safari</strong>로 열면 스마트폰에서 바로 작동합니다!
+        </div>
+        <div class="inapp-actions">
+          <button id="btn-open-external" class="inapp-btn primary" type="button">🌐 외부 브라우저로 열기</button>
+          <button id="btn-copy-url" class="inapp-btn" type="button">🔗 주소 복사하기</button>
+        </div>
+      </div>
+
       <div class="cta-stack">
         <button id="btn-start-ar" class="cta-main" type="button">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
@@ -1232,6 +1338,10 @@
         <button id="btn-start-demo" class="cta-secondary" type="button">
           웹캠 없이 데모 모드로 먼저 체험하기
         </button>
+      </div>
+
+      <div id="boot-status-pill" class="boot-status-pill" aria-live="polite">
+        🪄 AI 비전 엔진을 미리 준비하는 중...
       </div>
 
       <div id="loading-row" class="loading-row" aria-live="polite">
@@ -1251,7 +1361,13 @@
       FilesetResolver,
       HandLandmarker,
       FaceLandmarker,
-    } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/vision_bundle.mjs";
+    } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.0.1/vision_bundle.mjs";
+
+    const MEDIAPIPE_WASM_URL = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.0.1/wasm";
+    const HAND_MODEL_URL =
+      "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task";
+    const FACE_MODEL_URL =
+      "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task";
 
     // =========================================================================
     // 1. Constants & Configuration
@@ -1340,12 +1456,18 @@
     const loadingRowEl = document.getElementById("loading-row");
     const loadingTextEl = document.getElementById("loading-text");
     const errorBoxEl = document.getElementById("error-box");
+    const bootStatusPillEl = document.getElementById("boot-status-pill");
+    const inappBannerEl = document.getElementById("inapp-banner");
+    const inappDescEl = document.getElementById("inapp-desc");
+    const btnOpenExternalEl = document.getElementById("btn-open-external");
+    const btnCopyUrlEl = document.getElementById("btn-copy-url");
 
     const btnCameraEl = document.getElementById("btn-camera");
     const btnCameraLabelEl = document.getElementById("btn-camera-label");
     const btnSkeletonEl = document.getElementById("btn-skeleton");
     const btnSoundEl = document.getElementById("btn-sound");
     const btnMirrorEl = document.getElementById("btn-mirror");
+    const btnFlipEl = document.getElementById("btn-flip");
     const btnDemoToggleEl = document.getElementById("btn-demo-toggle");
     const demoControlsEl = document.getElementById("demo-controls");
     const btnDemoFingerEl = document.getElementById("btn-demo-finger");
@@ -1367,15 +1489,26 @@
     // 3. Application State
     // =========================================================================
     const state = {
+      fileset: null,
+      delegate: "GPU",
       handLandmarker: null,
       faceLandmarker: null,
       stream: null,
+      facingMode: "user",
       cameraActive: false,
       demoMode: false,
       mirror: true,
       showSkeleton: true,
       soundEnabled: true,
       isInitializing: false,
+      recreating: false,
+      fallbackTried: false,
+      detErrors: 0,
+      zeroDetectSec: 0,
+      avgDetMs: 0,
+      frameNo: 0,
+      lastDetectTs: 0,
+      lastFrameMs: 0,
       skillbookOpen: false,
       skillbookFilter: "all",
 
@@ -3312,19 +3445,11 @@
 
     function drawBackgroundLayer(timeSec) {
       if (state.cameraActive && videoEl.readyState >= 2) {
-        const m = getVideoCoverMetrics();
-        ctx.save();
-        if (state.mirror) {
-          ctx.translate(viewportW, 0);
-          ctx.scale(-1, 1);
-          ctx.drawImage(videoEl, viewportW - (m.offsetX + m.drawW), m.offsetY, m.drawW, m.drawH);
-        } else {
-          ctx.drawImage(videoEl, m.offsetX, m.offsetY, m.drawW, m.drawH);
-        }
-        ctx.restore();
+        // Transparent canvas over live <video> element (fixes iOS Safari / mobile video stall & boosts FPS)
+        ctx.clearRect(0, 0, viewportW, viewportH);
 
-        // Subtle atmospheric night-sky tint so glowing AR stars pop cleanly
-        ctx.fillStyle = "rgba(7, 10, 22, 0.18)";
+        // Subtle atmospheric night-sky tint so glowing AR stars & lightning pop cleanly
+        ctx.fillStyle = "rgba(7, 10, 22, 0.14)";
         ctx.fillRect(0, 0, viewportW, viewportH);
       } else {
         // Rich midnight aurora backdrop for idle / demo mode
@@ -4361,32 +4486,63 @@
 
     function renderLoop(nowMs) {
       const timeSec = nowMs * 0.001;
+      const dtSec = state.lastFrameMs ? Math.min(Math.max((nowMs - state.lastFrameMs) / 1000, 0.001), 0.1) : 0.016;
+      state.lastFrameMs = nowMs;
 
-      // Run MediaPipe Hand + Face Landmarkers when new video frame arrives
+      // Run MediaPipe Hand + Face Landmarkers when a valid video frame arrives
       if (
         state.cameraActive &&
+        !state.recreating &&
         (state.handLandmarker || state.faceLandmarker) &&
+        videoEl.videoWidth > 0 &&
         videoEl.readyState >= 2 &&
         videoEl.currentTime !== state.lastVideoTime
       ) {
         state.lastVideoTime = videoEl.currentTime;
-        if (state.handLandmarker) {
+        state.frameNo += 1;
+        // Enforce strictly monotonic timestamp required by MediaPipe VIDEO mode on mobile browsers
+        const ts = Math.max(Math.round(nowMs), state.lastDetectTs + 1);
+        state.lastDetectTs = ts;
+
+        const needFace = Boolean(state.faceLandmarker && needsFaceTracking());
+        const needHand = Boolean(state.handLandmarker);
+        const both = needFace && needHand;
+        // On slower mobile devices (>40ms/frame), interleave hand & face models across frames
+        const heavy = state.avgDetMs > 40;
+        const t0 = performance.now();
+
+        if (needHand && (!both || !heavy || state.frameNo % 2 === 1)) {
           try {
-            const handResult = state.handLandmarker.detectForVideo(videoEl, nowMs);
+            const handResult = state.handLandmarker.detectForVideo(videoEl, ts);
             processHandDetections(handResult, nowMs);
           } catch (err) {
             console.warn("HandLandmarker frame error:", err);
+            if (++state.detErrors >= 20) fallbackToCpu("Hand detect 예외 반복");
           }
         }
-        if (state.faceLandmarker && needsFaceTracking()) {
+        if (needFace && (!both || !heavy || state.frameNo % 2 === 0)) {
           try {
-            const faceResult = state.faceLandmarker.detectForVideo(videoEl, nowMs);
+            const faceResult = state.faceLandmarker.detectForVideo(videoEl, ts);
             processFaceDetection(faceResult, nowMs);
           } catch (err) {
             console.warn("FaceLandmarker frame error:", err);
+            if (++state.detErrors >= 20) fallbackToCpu("Face detect 예외 반복");
           }
-        } else {
+        } else if (!needFace) {
           state.face.detected = false;
+        }
+
+        state.avgDetMs = state.avgDetMs * 0.9 + (performance.now() - t0) * 0.1;
+
+        // Track prolonged zero-detection on GPU delegate -> runtime fallback to CPU (mobile compatibility)
+        const anyDetected = state.detectedHands.length > 0 || state.face.detected;
+        if (anyDetected) {
+          state.zeroDetectSec = 0;
+        } else if (!videoEl.paused) {
+          state.zeroDetectSec += dtSec;
+          if (state.zeroDetectSec > 8 && state.delegate === "GPU" && !state.fallbackTried) {
+            fallbackToCpu("GPU 장시간 인식 0건");
+          }
         }
       }
 
@@ -4413,79 +4569,151 @@
     }
 
     // =========================================================================
-    // 11. MediaPipe Initialization & Webcam Management
+    // 11. MediaPipe Initialization, Mobile GPU->CPU Fallback & Webcam Management
     // =========================================================================
-    async function loadVisionModels() {
-      if (state.handLandmarker && state.faceLandmarker) return;
-
-      loadingTextEl.textContent = "MediaPipe 손 + 얼굴 멀티모달 AI 모델 로딩 중...";
-      const vision = await FilesetResolver.forVisionTasks(
-        "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm"
+    function detectInAppBrowser() {
+      const ua = navigator.userAgent || "";
+      const match = ua.match(
+        /KAKAOTALK|Instagram|FBAN|FBAV|FB_IAB|NAVER\(inapp|DaumApps|everytimeApp|TikTok|Whale\/.*inapp|\bLine\//i
       );
+      return match ? match[0] : null;
+    }
 
-      const loadHand = async () => {
-        if (state.handLandmarker) return;
-        const opts = {
-          modelAssetPath:
-            "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
-        };
+    function updateBootPill(text, isReady = false) {
+      if (!bootStatusPillEl) return;
+      bootStatusPillEl.textContent = text;
+      bootStatusPillEl.classList.toggle("ready", isReady);
+    }
+
+    async function createLandmarkersWithDelegate(fileset, delegate) {
+      const hand = await HandLandmarker.createFromOptions(fileset, {
+        baseOptions: { modelAssetPath: HAND_MODEL_URL, delegate },
+        runningMode: "VIDEO",
+        numHands: 2,
+        minHandDetectionConfidence: 0.5,
+        minHandPresenceConfidence: 0.5,
+        minTrackingConfidence: 0.5,
+      });
+
+      let face = null;
+      try {
+        face = await FaceLandmarker.createFromOptions(fileset, {
+          baseOptions: { modelAssetPath: FACE_MODEL_URL, delegate },
+          runningMode: "VIDEO",
+          numFaces: 1,
+          outputFaceBlendshapes: true,
+          minFaceDetectionConfidence: 0.5,
+          minFacePresenceConfidence: 0.5,
+          minTrackingConfidence: 0.5,
+        });
+      } catch (faceErr) {
+        console.warn(`FaceLandmarker (${delegate}) init failed:`, faceErr);
+      }
+      return { hand, face };
+    }
+
+    let preloadPromise = null;
+    function preloadVisionModels() {
+      if (state.handLandmarker) return Promise.resolve();
+      if (preloadPromise) return preloadPromise;
+
+      updateBootPill("🪄 AI 비전 엔진(손+얼굴) 내려받는 중...", false);
+      preloadPromise = (async () => {
+        const fileset = state.fileset || (await FilesetResolver.forVisionTasks(MEDIAPIPE_WASM_URL));
+        state.fileset = fileset;
+
         try {
-          state.handLandmarker = await HandLandmarker.createFromOptions(vision, {
-            baseOptions: { ...opts, delegate: "GPU" },
-            runningMode: "VIDEO",
-            numHands: 2,
-            minHandDetectionConfidence: 0.62,
-            minHandPresenceConfidence: 0.58,
-            minTrackingConfidence: 0.58,
-          });
+          const lm = await createLandmarkersWithDelegate(fileset, "GPU");
+          state.handLandmarker = lm.hand;
+          state.faceLandmarker = lm.face;
+          state.delegate = "GPU";
+          updateBootPill("✅ AR 엔진 준비 완료 (GPU 가속) — 바로 시작할 수 있어요!", true);
         } catch (gpuErr) {
-          console.warn("HandLandmarker GPU fallback to CPU:", gpuErr);
-          state.handLandmarker = await HandLandmarker.createFromOptions(vision, {
-            baseOptions: { ...opts, delegate: "CPU" },
-            runningMode: "VIDEO",
-            numHands: 2,
-            minHandDetectionConfidence: 0.62,
-            minHandPresenceConfidence: 0.58,
-            minTrackingConfidence: 0.58,
-          });
+          console.warn("GPU delegate init failed, switching to CPU:", gpuErr);
+          const lm = await createLandmarkersWithDelegate(fileset, "CPU");
+          state.handLandmarker = lm.hand;
+          state.faceLandmarker = lm.face;
+          state.delegate = "CPU";
+          state.fallbackTried = true;
+          updateBootPill("✅ AR 엔진 준비 완료 (CPU 호환 모드) — 바로 시작할 수 있어요!", true);
         }
-      };
+      })().catch((err) => {
+        console.error("Vision model preload failed:", err);
+        preloadPromise = null;
+        updateBootPill("⚠️ AI 모델 로딩 지연 — 카메라 시작 시 다시 불러옵니다.", false);
+        throw err;
+      });
 
-      const loadFace = async () => {
-        if (state.faceLandmarker) return;
-        const opts = {
-          modelAssetPath:
-            "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",
-        };
+      return preloadPromise;
+    }
+
+    async function fallbackToCpu(reason) {
+      if (state.fallbackTried || state.recreating || !state.fileset || state.delegate !== "GPU") {
+        return;
+      }
+      state.fallbackTried = true;
+      state.recreating = true;
+      console.warn("Runtime GPU -> CPU 호환 모드 전환:", reason);
+      setStatus("ready", "호환 모드(CPU) 전환 중...");
+      try {
+        const lm = await createLandmarkersWithDelegate(state.fileset, "CPU");
+        try { state.handLandmarker?.close(); } catch {}
+        try { state.faceLandmarker?.close(); } catch {}
+        state.handLandmarker = lm.hand;
+        state.faceLandmarker = lm.face;
+        state.delegate = "CPU";
+        state.detErrors = 0;
+        state.zeroDetectSec = 0;
+        state.avgDetMs = 0;
+        showToast("🔧 스마트폰 인식을 위해 호환 모드(CPU)로 전환했습니다", "electric");
+        setStatus("ready", "카메라 활성 (CPU 호환) · 손 대기 중");
+      } catch (err) {
+        console.error("CPU fallback failed:", err);
+      } finally {
+        state.recreating = false;
+      }
+    }
+
+    function syncVideoMirrorClass() {
+      videoEl.classList.toggle("mirrored", state.mirror);
+    }
+
+    async function acquireMobileCameraStream(facingMode) {
+      const candidates = [
+        { audio: false, video: { facingMode, width: { ideal: 1280 }, height: { ideal: 720 } } },
+        { audio: false, video: { facingMode, width: { ideal: 640 }, height: { ideal: 480 } } },
+        { audio: false, video: { facingMode } },
+        { audio: false, video: true },
+      ];
+      let lastErr = null;
+      for (const constraints of candidates) {
         try {
-          state.faceLandmarker = await FaceLandmarker.createFromOptions(vision, {
-            baseOptions: { ...opts, delegate: "GPU" },
-            runningMode: "VIDEO",
-            numFaces: 1,
-            outputFaceBlendshapes: true,
-            minFaceDetectionConfidence: 0.55,
-            minFacePresenceConfidence: 0.55,
-            minTrackingConfidence: 0.55,
-          });
-        } catch (gpuErr) {
-          console.warn("FaceLandmarker GPU fallback to CPU:", gpuErr);
-          try {
-            state.faceLandmarker = await FaceLandmarker.createFromOptions(vision, {
-              baseOptions: { ...opts, delegate: "CPU" },
-              runningMode: "VIDEO",
-              numFaces: 1,
-              outputFaceBlendshapes: true,
-              minFaceDetectionConfidence: 0.55,
-              minFacePresenceConfidence: 0.55,
-              minTrackingConfidence: 0.55,
-            });
-          } catch (cpuErr) {
-            console.warn("FaceLandmarker unavailable (hand-only mode):", cpuErr);
+          const stream = await Promise.race([
+            navigator.mediaDevices.getUserMedia(constraints),
+            new Promise((_, reject) =>
+              setTimeout(() => {
+                const err = new Error("카메라 응답 시간이 초과되었습니다.");
+                err.name = "TimeoutError";
+                reject(err);
+              }, 12000)
+            ),
+          ]);
+          return stream;
+        } catch (err) {
+          lastErr = err;
+          // Permission or missing hardware won't be solved by lower resolution
+          if (
+            err?.name === "NotAllowedError" ||
+            err?.name === "PermissionDeniedError" ||
+            err?.name === "SecurityError" ||
+            err?.name === "NotFoundError" ||
+            err?.name === "NotReadableError"
+          ) {
+            throw err;
           }
         }
-      };
-
-      await Promise.all([loadHand(), loadFace()]);
+      }
+      throw lastErr || new Error("카메라 스트림을 시작할 수 없습니다.");
     }
 
     async function startCameraAR() {
@@ -4499,31 +4727,48 @@
         ensureAudioContext();
 
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          throw new Error(
-            "이 브라우저 환경에서는 웹캠 접근이 지원되지 않습니다. HTTPS 또는 localhost 환경에서 실행해 주세요."
+          const err = new Error(
+            window.isSecureContext
+              ? "이 브라우저는 카메라 기능(getUserMedia)을 지원하지 않습니다. Chrome 또는 Safari로 열어 주세요."
+              : "카메라는 HTTPS 또는 localhost 환경에서만 사용할 수 있습니다."
           );
+          err.name = "NoMediaDevices";
+          throw err;
         }
 
-        await loadVisionModels();
-
-        loadingTextEl.textContent = "웹캠 권한을 요청하는 중...";
-        const stream = await navigator.mediaDevices.getUserMedia({
-          video: {
-            facingMode: "user",
-            width: { ideal: 1280 },
-            height: { ideal: 720 },
-          },
-          audio: false,
-        });
-
+        // 1) Request camera FIRST inside the click user-gesture (critical for iOS Safari / mobile browsers!)
+        loadingTextEl.textContent = "카메라를 켜는 중...";
+        if (state.stream) {
+          state.stream.getTracks().forEach((track) => track.stop());
+          state.stream = null;
+        }
+        const stream = await acquireMobileCameraStream(state.facingMode);
         state.stream = stream;
         videoEl.srcObject = stream;
-        await videoEl.play();
+        videoEl.setAttribute("playsinline", "true");
+        videoEl.setAttribute("webkit-playsinline", "true");
+        videoEl.muted = true;
+        syncVideoMirrorClass();
+        videoEl.classList.add("active");
+
+        try {
+          await videoEl.play();
+        } catch (playErr) {
+          if (playErr?.name !== "AbortError") {
+            console.warn("video.play warning:", playErr);
+          }
+        }
+
+        // 2) Ensure AI models are ready (usually already preloaded in background!)
+        loadingTextEl.textContent = "AI 손·얼굴 인식 모델을 준비하는 중...";
+        await preloadVisionModels();
 
         state.cameraActive = true;
         state.demoMode = false;
         resetDemoLightning();
         state.lastVideoTime = -1;
+        state.detErrors = 0;
+        state.zeroDetectSec = 0;
         state.handTrackers.clear();
         state.detectedHands = [];
 
@@ -4535,25 +4780,53 @@
         btnDemoToggleEl.setAttribute("aria-pressed", "false");
         demoControlsEl.classList.remove("visible");
 
-        setStatus("ready", "카메라 활성 · 손 대기 중");
+        setStatus("ready", `카메라 활성 (${state.delegate}) · 손 대기 중`);
         gestureStateLabelEl.textContent = "손가락을 하나씩 펼쳐 별을 띄워 보세요";
         showToast("🎥 AR 모션 인식이 시작되었습니다!");
       } catch (err) {
         console.error("Camera / MediaPipe init failed:", err);
+        if (detectInAppBrowser()) {
+          inappBannerEl.classList.add("visible");
+        }
         let friendlyMsg = err?.message || "카메라를 시작할 수 없습니다.";
-        if (err?.name === "NotAllowedError" || err?.name === "PermissionDeniedError") {
+        if (err?.name === "NotAllowedError" || err?.name === "PermissionDeniedError" || err?.name === "SecurityError") {
           friendlyMsg =
-            "카메라 접근 권한이 거부되었습니다. 브라우저 주소창에서 카메라 권한을 허용한 뒤 다시 시도해 주세요.";
+            "카메라 권한이 거부되었습니다. 브라우저 주소창 카메라 아이콘 또는 휴대폰 설정 > 브라우저 > 카메라 권한을 허용한 뒤 다시 시도해 주세요.";
         } else if (err?.name === "NotFoundError" || err?.name === "DevicesNotFoundError") {
           friendlyMsg =
-            "연결된 웹캠을 찾을 수 없습니다. 아래 '데모 모드로 체험하기'를 눌러 기능을 바로 테스트할 수 있습니다.";
+            "연결된 카메라를 찾을 수 없습니다. 아래 '데모 모드로 체험하기'를 눌러 바로 테스트할 수 있습니다.";
+        } else if (err?.name === "NotReadableError") {
+          friendlyMsg =
+            "다른 앱(카메라·화상통화 등)이 카메라를 사용 중입니다. 해당 앱을 닫고 다시 시도해 주세요.";
+        } else if (err?.name === "TimeoutError") {
+          friendlyMsg =
+            "카메라 응답이 지연되었습니다. 인앱 브라우저라면 Chrome/Safari로 열어 다시 시도해 주세요.";
         }
+        if (err?.name) friendlyMsg += ` (${err.name})`;
+        centerOverlayEl.classList.remove("hidden");
         showModalError(friendlyMsg);
         setStatus("", "카메라 연결 실패");
+        videoEl.classList.remove("active");
       } finally {
         state.isInitializing = false;
         loadingRowEl.classList.remove("visible");
         btnStartArEl.disabled = false;
+      }
+    }
+
+    async function flipCameraFacing() {
+      state.facingMode = state.facingMode === "user" ? "environment" : "user";
+      // Auto-mirror front camera, unmirror rear camera
+      state.mirror = state.facingMode === "user";
+      btnMirrorEl.classList.toggle("active", state.mirror);
+      btnMirrorEl.setAttribute("aria-pressed", String(state.mirror));
+      syncVideoMirrorClass();
+
+      if (state.cameraActive) {
+        showToast(state.facingMode === "user" ? "🤳 전면 카메라로 전환 중..." : "📷 후면 카메라로 전환 중...");
+        await startCameraAR();
+      } else {
+        showToast(state.facingMode === "user" ? "🤳 전면 카메라 선택됨" : "📷 후면 카메라 선택됨");
       }
     }
 
@@ -4563,11 +4836,13 @@
         state.stream = null;
       }
       videoEl.srcObject = null;
+      videoEl.classList.remove("active");
       state.cameraActive = false;
       state.detectedHands = [];
       state.handTrackers.clear();
       state.fistHoldStart = 0;
       state.fistProgress = 0;
+      state.zeroDetectSec = 0;
       state.face.detected = false;
       state.face.fireActive = false;
       state.face.laserActive = false;
@@ -4731,6 +5006,38 @@
       state.mirror = !state.mirror;
       btnMirrorEl.classList.toggle("active", state.mirror);
       btnMirrorEl.setAttribute("aria-pressed", String(state.mirror));
+      syncVideoMirrorClass();
+    });
+
+    btnFlipEl.addEventListener("click", () => flipCameraFacing());
+
+    btnOpenExternalEl.addEventListener("click", () => {
+      const url = location.href;
+      const ua = navigator.userAgent || "";
+      if (/KAKAOTALK/i.test(ua)) {
+        location.href = "kakaotalk://web/openExternal?url=" + encodeURIComponent(url);
+      } else if (/android/i.test(ua)) {
+        location.href = `intent://${location.host}${location.pathname}${location.search}#Intent;scheme=https;end`;
+      } else {
+        inappDescEl.innerHTML =
+          '오른쪽 아래·위의 <strong>공유(⋯ 또는 ↑) 메뉴</strong>를 눌러<br /><strong>"Safari로 열기"</strong>를 선택해 주세요!';
+      }
+    });
+
+    btnCopyUrlEl.addEventListener("click", async () => {
+      const url = location.href;
+      try {
+        await navigator.clipboard.writeText(url);
+      } catch {
+        const inp = document.createElement("input");
+        inp.value = url;
+        document.body.appendChild(inp);
+        inp.select();
+        document.execCommand("copy");
+        inp.remove();
+      }
+      btnCopyUrlEl.textContent = "✅ 주소 복사 완료!";
+      showToast("🔗 주소가 복사되었습니다. Chrome/Safari에 붙여넣어 열어 주세요!");
     });
 
     btnDemoToggleEl.addEventListener("click", () => {
@@ -4797,13 +5104,32 @@
     });
 
     window.addEventListener("resize", resizeCanvas);
+    window.addEventListener("orientationchange", () => setTimeout(resizeCanvas, 220));
 
-    // Initialize UI & start 60fps render loop
+    // Mobile wake-up: resume paused camera video & AudioContext on tap or tab return
+    const wakeMobileMedia = () => {
+      if (state.soundEnabled && state.audioCtx && state.audioCtx.state === "suspended") {
+        state.audioCtx.resume().catch(() => {});
+      }
+      if (videoEl.srcObject && videoEl.paused) {
+        videoEl.play().catch(() => {});
+      }
+    };
+    window.addEventListener("pointerdown", wakeMobileMedia, { passive: true });
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") wakeMobileMedia();
+    });
+
+    // Initialize UI, detect in-app browsers, preload AI models in background & start 60fps loop
+    if (detectInAppBrowser()) {
+      inappBannerEl.classList.add("visible");
+    }
     buildStarSlots();
     syncEnabledSkillsUI();
     resizeCanvas();
     initAmbientDust();
     updateStarCounterUI();
+    preloadVisionModels().catch(() => {});
     requestAnimationFrame(renderLoop);
   </script>
 </body>
