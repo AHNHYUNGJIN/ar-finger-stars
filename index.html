@@ -664,6 +664,236 @@
       box-shadow: 0 10px 30px rgba(56, 189, 248, 0.3);
     }
 
+    .toast.fire {
+      border-color: rgba(251, 146, 60, 0.75);
+      color: #fed7aa;
+      box-shadow: 0 10px 30px rgba(249, 115, 22, 0.32);
+    }
+
+    /* Live Active Skills Strip */
+    .active-skills-strip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      flex-wrap: wrap;
+      min-height: 26px;
+      pointer-events: none;
+    }
+
+    .skill-pill {
+      padding: 4px 11px;
+      border-radius: var(--radius-pill);
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      font-size: 12px;
+      font-weight: 700;
+      color: #f8fafc;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+      animation: pillPop 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .skill-pill.fire { border-color: rgba(251, 146, 60, 0.8); color: #fdba74; }
+    .skill-pill.fun { border-color: rgba(244, 114, 182, 0.8); color: #fbcfe8; }
+    .skill-pill.wonder { border-color: rgba(56, 189, 248, 0.85); color: #bae6fd; }
+    .skill-pill.creative { border-color: rgba(192, 132, 252, 0.85); color: #e9d5ff; }
+
+    @keyframes pillPop {
+      from { opacity: 0; transform: scale(0.84) translateY(4px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    /* AR Skill Book Side Drawer */
+    .skillbook-drawer {
+      position: fixed;
+      top: clamp(12px, 2.2vw, 24px);
+      right: clamp(12px, 2.2vw, 24px);
+      bottom: clamp(86px, 12vh, 112px);
+      width: min(360px, calc(100vw - 24px));
+      z-index: 25;
+      background: rgba(10, 14, 28, 0.88);
+      backdrop-filter: blur(22px) saturate(160%);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 22px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.62);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transform: translateX(calc(100% + 36px));
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+    }
+
+    .skillbook-drawer.open {
+      transform: translateX(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .skillbook-header {
+      padding: 15px 16px 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .skillbook-title-group h3 {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .skillbook-title-group p {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .skillbook-close {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      font-size: 15px;
+      transition: all 0.2s ease;
+    }
+
+    .skillbook-close:hover {
+      background: rgba(255, 255, 255, 0.14);
+      color: var(--text-primary);
+    }
+
+    .skillbook-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      padding: 10px 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .skill-tab {
+      border: 1px solid transparent;
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 7px 4px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .skill-tab:hover {
+      background: rgba(255, 255, 255, 0.09);
+      color: var(--text-primary);
+    }
+
+    .skill-tab.active {
+      background: rgba(125, 211, 252, 0.18);
+      border-color: rgba(125, 211, 252, 0.45);
+      color: var(--accent-cyan);
+    }
+
+    .skillbook-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+    }
+
+    .skill-card {
+      padding: 11px 12px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: all 0.22s ease;
+    }
+
+    .skill-card.active-now {
+      background: rgba(56, 189, 248, 0.14);
+      border-color: rgba(125, 211, 252, 0.6);
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.2);
+    }
+
+    .skill-card-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .skill-card-top {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 3px;
+    }
+
+    .skill-badge-cat {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.09);
+      color: var(--text-secondary);
+    }
+
+    .skill-badge-cat.core { background: rgba(251, 146, 60, 0.2); color: #fdba74; }
+    .skill-badge-cat.fun { background: rgba(244, 114, 182, 0.2); color: #f9a8d4; }
+    .skill-badge-cat.wonder { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; }
+    .skill-badge-cat.creative { background: rgba(192, 132, 252, 0.2); color: #d8b4fe; }
+
+    .skill-card-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .skill-card-desc {
+      font-size: 11.5px;
+      line-height: 1.4;
+      color: var(--text-secondary);
+    }
+
+    .skill-try-btn {
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .skill-try-btn:hover {
+      background: rgba(255, 217, 125, 0.22);
+      border-color: rgba(255, 217, 125, 0.55);
+      color: var(--accent-gold);
+    }
+
     /* Responsive Tweaks */
     @media (max-width: 640px) {
       .top-bar {
@@ -746,12 +976,16 @@
     </header>
 
     <footer class="bottom-area">
+      <div id="active-skills-strip" class="active-skills-strip" aria-live="polite"></div>
+
       <div class="gesture-hint" role="note">
-        <span>🖐️ <strong>손가락 펼치기</strong> → 별 +1 (최대 10개)</span>
+        <span>🖐️ <strong>손가락</strong> → 별 +1</span>
         <span class="hint-divider" aria-hidden="true"></span>
-        <span>✊ <strong>주먹 쥐기</strong> → 별 모두 사라짐</span>
+        <span>✊ <strong>주먹(3초→펴기)</strong> → 초기화·번개폭발</span>
         <span class="hint-divider" aria-hidden="true"></span>
-        <span>⚡ <strong>주먹 3초 유지 → 손바닥 펴기</strong> → 번개 회전 후 폭발!</span>
+        <span>🔥 <strong>입 벌리기</strong> → 정면 불꽃 방사</span>
+        <span class="hint-divider" aria-hidden="true"></span>
+        <span>✨ <strong>AR 도감</strong>에서 13종 제스처 확인!</span>
       </div>
 
       <nav class="control-dock" aria-label="AR 제어 버튼">
@@ -761,6 +995,13 @@
             <rect x="1" y="5" width="15" height="14" rx="2" ry="2" />
           </svg>
           <span id="btn-camera-label">카메라 시작</span>
+        </button>
+
+        <button id="btn-skillbook" class="dock-btn" type="button" aria-expanded="false" title="13가지 AR 제스처 도감 및 즉시 체험">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2l2.2 4.8L19.5 8l-3.8 3.6.9 5.2L12 14.3 7.4 16.8l.9-5.2L4.5 8l5.3-1.2L12 2z" />
+          </svg>
+          <span>AR 도감 (13)</span>
         </button>
 
         <button id="btn-skeleton" class="dock-btn active" type="button" aria-pressed="true" title="손 랜드마크 표시 전환">
@@ -807,31 +1048,49 @@
     </footer>
   </section>
 
+  <!-- AR Skill Book Drawer (13 Skills: Core + Fire + Fun 3 + Wonder 3 + Creative 3) -->
+  <aside id="skillbook-drawer" class="skillbook-drawer" aria-label="AR 제스처 도감">
+    <div class="skillbook-header">
+      <div class="skillbook-title-group">
+        <h3>✨ AR 스킬 도감 (13종)</h3>
+        <p>손·표정 제스처로 발동하거나 '체험' 버튼으로 바로 테스트</p>
+      </div>
+      <button id="btn-skillbook-close" class="skillbook-close" type="button" aria-label="도감 닫기">✕</button>
+    </div>
+    <div class="skillbook-tabs" role="tablist" aria-label="AR 기능 카테고리">
+      <button class="skill-tab active" type="button" data-cat="all" role="tab" aria-selected="true">전체</button>
+      <button class="skill-tab" type="button" data-cat="fun" role="tab" aria-selected="false">재미 3</button>
+      <button class="skill-tab" type="button" data-cat="wonder" role="tab" aria-selected="false">신기 3</button>
+      <button class="skill-tab" type="button" data-cat="creative" role="tab" aria-selected="false">창의 3</button>
+    </div>
+    <div id="skillbook-list" class="skillbook-list"></div>
+  </aside>
+
   <!-- Start / Loading / Error Overlay -->
   <div id="center-overlay" class="center-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title">
     <div class="onboarding-card">
-      <div class="hero-badge">✨ MediaPipe Hand Landmarker AR</div>
-      <h2 id="modal-title">손가락으로 밤하늘의<br />별 10개를 피워 보세요</h2>
+      <div class="hero-badge">✨ Hand + Face Multi-Modal AR Studio</div>
+      <h2 id="modal-title">손과 표정으로 펼치는<br />13가지 인터랙티브 AR</h2>
       <p>
-        실시간 모션 인식으로 손가락의 움직임을 감지합니다.<br />
-        별도의 앱 설치 없이 웹캠만으로 AR 별자리를 체험할 수 있습니다.
+        실시간 손·얼굴 모션 인식으로 별자리, 번개 폭발, 드래곤 불꽃 방사부터<br />
+        재미·신기·창의 AR 9종까지 웹캠 하나로 바로 체험하세요.
       </p>
 
       <div class="rule-grid">
         <div class="rule-item">
           <span class="rule-emoji" aria-hidden="true">🖐️</span>
-          <div class="rule-title">손가락 펼치기</div>
-          <div class="rule-desc">손가락을 하나 펼칠 때마다 손끝에서 별이 1개씩 생성됩니다. (총 10개)</div>
+          <div class="rule-title">별 10개 & 주먹 번개</div>
+          <div class="rule-desc">손가락 펼칠 때마다 별 +1, 주먹 초기화 & 3초 유지 후 펴면 번개 폭발!</div>
         </div>
         <div class="rule-item">
-          <span class="rule-emoji" aria-hidden="true">✊</span>
-          <div class="rule-title">주먹 쥐기</div>
-          <div class="rule-desc">주먹을 살짝 쥐면 화면의 모든 별이 별가루와 함께 사라집니다.</div>
+          <span class="rule-emoji" aria-hidden="true">🔥</span>
+          <div class="rule-title">입 벌리기 불꽃 방사</div>
+          <div class="rule-desc">입을 크게 벌리면 정면으로 3D 원근 드래곤 화염이 쏟아져 나옵니다!</div>
         </div>
         <div class="rule-item">
-          <span class="rule-emoji" aria-hidden="true">⚡</span>
-          <div class="rule-title">주먹 3초 → 손바닥</div>
-          <div class="rule-desc">주먹을 3초 이상 쥐면 번개가 회전하고, 손바닥을 펴면 폭발합니다!</div>
+          <span class="rule-emoji" aria-hidden="true">🎨</span>
+          <div class="rule-title">재미·신기·창의 9종</div>
+          <div class="rule-desc">윙크 하트, 미소 무지개, 레이저 눈, 양손 에너지파, 네온 드로잉 등!</div>
         </div>
       </div>
 
@@ -864,6 +1123,7 @@
     import {
       FilesetResolver,
       HandLandmarker,
+      FaceLandmarker,
     } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/vision_bundle.mjs";
 
     // =========================================================================
@@ -903,6 +1163,30 @@
     const EXPLOSION_STAR_SUPPRESS_MS = 750; // Suppress accidental star spawns right during palm explosion
     const FINGER_DEBOUNCE_FRAMES = 3; // Consecutive frames required to confirm finger state flip
     const FINGER_SPAWN_COOLDOWN_MS = 380; // Per-finger cooldown to prevent edge chatter
+    const MAX_PARTICLES = 460;
+
+    // 13 AR Skills Catalog (Core 4 + Fun 3 + Wonder 3 + Creative 3)
+    const AR_SKILLS = [
+      { id: "stars", cat: "core", catLabel: "기본", emoji: "⭐", name: "손가락 펼치기 별자리", desc: "손가락을 하나 펼칠 때마다 별 +1 (최대 10개)", tryLabel: "+1 별" },
+      { id: "fistClear", cat: "core", catLabel: "기본", emoji: "✊", name: "주먹 별 초기화", desc: "주먹을 살짝 쥐면 떠 있는 모든 별이 사라짐", tryLabel: "지우기" },
+      { id: "lightning", cat: "core", catLabel: "기본", emoji: "⚡", name: "주먹 3초 번개 → 폭발", desc: "주먹 3초 유지 시 번개 회전, 손바닥 펴면 대폭발", tryLabel: "3초 번개" },
+      { id: "fireBreath", cat: "core", catLabel: "불꽃", emoji: "🔥", name: "입 벌리기 정면 불꽃 방사", desc: "입을 크게 벌리면 카메라 정면으로 3D 드래곤 화염 발사", tryLabel: "불꽃 뿜기" },
+
+      // 재미있는 AR 3가지 (Fun)
+      { id: "winkHeart", cat: "fun", catLabel: "재미 1", emoji: "😎", name: "윙크 하트 빔", desc: "한쪽 눈을 윙크하면 눈에서 네온 하트와 음표가 팡! 발사", tryLabel: "윙크 빔" },
+      { id: "smileRainbow", cat: "fun", catLabel: "재미 2", emoji: "🌈", name: "활짝 미소 무지개·꽃잎 샤워", desc: "활짝 웃으면 머리 위 무지개 아치와 파스텔 꽃잎이 흩날림", tryLabel: "무지개" },
+      { id: "cheekBubble", cat: "fun", catLabel: "재미 3", emoji: "🫧", name: "볼 빵빵 비눗방울 (터치 팝!)", desc: "볼을 부풀리거나 입술을 모으면 무지개 비눗방울 방출 · 손끝으로 톡!", tryLabel: "비눗방울" },
+
+      // 신기한 AR 3가지 (Wonder)
+      { id: "laserEyes", cat: "wonder", catLabel: "신기 1", emoji: "👁️", name: "눈썹 번쩍 레이저 아이", desc: "눈썹을 치켜올리면 양 눈동자에서 하이테크 레이저 빔 발사", tryLabel: "레이저" },
+      { id: "energySphere", cat: "wonder", catLabel: "신기 2", emoji: "🌀", name: "양손 에너지파 구체", desc: "양손을 마주 대면 사이에 회전 플라즈마 에너지 구체가 커짐", tryLabel: "에너지파" },
+      { id: "telekinesis", cat: "wonder", catLabel: "신기 3", emoji: "🧲", name: "핀치(엄지+검지) 별 염력 이동", desc: "엄지와 검지를 모으면 가까운 별에 염력 빔이 연결되어 이동 가능", tryLabel: "염력" },
+
+      // 창의적인 AR 3가지 (Creative)
+      { id: "neonDraw", cat: "creative", catLabel: "창의 1", emoji: "🖌️", name: "검지 공중 네온 페인팅", desc: "검지 하나만 펴고 움직이면 공중에 빛나는 무지개 네온 리본 그리기", tryLabel: "네온 그리기" },
+      { id: "headHalo", cat: "creative", catLabel: "창의 2", emoji: "🎵", name: "고개 기울기 사운드 마법진", desc: "고개를 좌우로 기울이면 머리 뒤 마법진 오라 & 화음 신스 연주", tryLabel: "마법진" },
+      { id: "kaleidoscope", cat: "creative", catLabel: "창의 3", emoji: "🌌", name: "브이(✌️) 만화경 홀로그램", desc: "브이(✌️) 제스처에서 8방향 대칭 기하학 만화경 프리즘 회전", tryLabel: "만화경" },
+    ];
 
     // =========================================================================
     // 2. DOM Elements
@@ -935,6 +1219,11 @@
     const btnDemoFingerEl = document.getElementById("btn-demo-finger");
     const btnDemoFistEl = document.getElementById("btn-demo-fist");
     const btnDemoLightningEl = document.getElementById("btn-demo-lightning");
+    const btnSkillbookEl = document.getElementById("btn-skillbook");
+    const skillbookDrawerEl = document.getElementById("skillbook-drawer");
+    const btnSkillbookCloseEl = document.getElementById("btn-skillbook-close");
+    const skillbookListEl = document.getElementById("skillbook-list");
+    const activeSkillsStripEl = document.getElementById("active-skills-strip");
     const toastContainerEl = document.getElementById("toast-container");
 
     // =========================================================================
@@ -942,6 +1231,7 @@
     // =========================================================================
     const state = {
       handLandmarker: null,
+      faceLandmarker: null,
       stream: null,
       cameraActive: false,
       demoMode: false,
@@ -949,6 +1239,8 @@
       showSkeleton: true,
       soundEnabled: true,
       isInitializing: false,
+      skillbookOpen: false,
+      skillbookFilter: "all",
 
       // AR Visual Entities
       stars: [],            // Active stars (max 10)
@@ -960,6 +1252,59 @@
       constellationFlash: 0, // Celebration flash when reaching 10/10
       lightningFlash: 0,    // Screen flash on lightning explosion
       screenShake: 0,       // Camera shake magnitude on lightning explosion
+
+      // New 10 AR Feature Entities
+      fireParticles: [],    // 3D perspective front-facing dragon fire breath
+      hearts: [],           // Wink heart cannon particles
+      petals: [],           // Smile rainbow petals & confetti
+      bubbles: [],          // Cheek-puff iridescent bubbles (poppable with fingertip!)
+      neonStrokes: [],      // Creative 1: Index-finger air neon light painting points
+      activeNeonStroke: null,
+
+      // Live Multimodal State
+      face: {
+        detected: false,
+        mouth: { x: 0, y: 0 },
+        leftEye: { x: 0, y: 0 },
+        rightEye: { x: 0, y: 0 },
+        forehead: { x: 0, y: 0 },
+        headCenter: { x: 0, y: 0 },
+        faceWidth: 180,
+        jawOpen: 0,
+        smile: 0,
+        browUp: 0,
+        cheekPuff: 0,
+        headTiltDeg: 0,
+        fireActive: false,
+        rainbowAlpha: 0,
+        laserActive: false,
+        haloActive: false,
+        lastWinkAt: 0,
+        lastBubbleAt: 0,
+        lastFireSoundAt: 0,
+        lastLaserSoundAt: 0,
+        lastHaloNoteAt: 0,
+      },
+      energySphere: {
+        active: false,
+        x: 0,
+        y: 0,
+        radius: 0,
+        prevDist: 0,
+        leftPos: { x: 0, y: 0 },
+        rightPos: { x: 0, y: 0 },
+        lastBurstAt: 0,
+      },
+      telekinesis: {
+        active: false,
+        starId: null,
+        pinchX: 0,
+        pinchY: 0,
+      },
+      kaleidoscopes: [],    // Creative 3: Active V-sign hologram prisms
+      demoEffectTimers: {}, // Map of skillId -> expiry timestamp for instant "체험" testing
+      activeSkillSet: new Set(),
+      lastBadgeSignature: "",
 
       // Tracking & Gesture State
       lastVideoTime: -1,
@@ -1256,6 +1601,111 @@
       snapOsc.stop(now + 0.2);
     }
 
+    function playFireBreathWhoosh() {
+      const ac = ensureAudioContext();
+      if (!ac) return;
+      const now = ac.currentTime;
+      const dur = 0.28;
+      const samples = Math.floor(ac.sampleRate * dur);
+      const buf = ac.createBuffer(1, samples, ac.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < samples; i++) {
+        const env = Math.sin((i / samples) * Math.PI);
+        data[i] = (Math.random() * 2 - 1) * env;
+      }
+      const src = ac.createBufferSource();
+      src.buffer = buf;
+      const bp = ac.createBiquadFilter();
+      bp.type = "bandpass";
+      bp.frequency.setValueAtTime(340, now);
+      bp.frequency.exponentialRampToValueAtTime(920, now + dur * 0.6);
+      bp.Q.setValueAtTime(1.1, now);
+      const gain = ac.createGain();
+      gain.gain.setValueAtTime(0.18, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      src.connect(bp);
+      bp.connect(gain);
+      gain.connect(ac.destination);
+      src.start(now);
+    }
+
+    function playWinkHeartChime() {
+      const ac = ensureAudioContext();
+      if (!ac) return;
+      const now = ac.currentTime;
+      [659.25, 987.77, 1318.51].forEach((freq, i) => {
+        const osc = ac.createOscillator();
+        const g = ac.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, now + i * 0.045);
+        g.gain.setValueAtTime(0.001, now + i * 0.045);
+        g.gain.exponentialRampToValueAtTime(0.11, now + i * 0.045 + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.045 + 0.24);
+        osc.connect(g);
+        g.connect(ac.destination);
+        osc.start(now + i * 0.045);
+        osc.stop(now + i * 0.045 + 0.26);
+      });
+    }
+
+    function playBubblePopSound() {
+      const ac = ensureAudioContext();
+      if (!ac) return;
+      const now = ac.currentTime;
+      const osc = ac.createOscillator();
+      const g = ac.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(380 + Math.random() * 160, now);
+      osc.frequency.exponentialRampToValueAtTime(1150, now + 0.075);
+      g.gain.setValueAtTime(0.12, now);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.09);
+      osc.connect(g);
+      g.connect(ac.destination);
+      osc.start(now);
+      osc.stop(now + 0.1);
+    }
+
+    function playLaserBeamHum() {
+      const ac = ensureAudioContext();
+      if (!ac) return;
+      const now = ac.currentTime;
+      const osc = ac.createOscillator();
+      const g = ac.createGain();
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(160, now);
+      osc.frequency.linearRampToValueAtTime(240, now + 0.18);
+      const filt = ac.createBiquadFilter();
+      filt.type = "bandpass";
+      filt.frequency.setValueAtTime(1200, now);
+      filt.Q.setValueAtTime(4, now);
+      g.gain.setValueAtTime(0.075, now);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.24);
+      osc.connect(filt);
+      filt.connect(g);
+      g.connect(ac.destination);
+      osc.start(now);
+      osc.stop(now + 0.25);
+    }
+
+    function playHaloChord(isRightTilt) {
+      const ac = ensureAudioContext();
+      if (!ac) return;
+      const now = ac.currentTime;
+      const notes = isRightTilt ? [523.25, 659.25, 783.99, 1046.5] : [440, 523.25, 659.25, 880];
+      const freq = notes[Math.floor(Math.random() * notes.length)];
+      const osc = ac.createOscillator();
+      const g = ac.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(freq, now);
+      g.gain.setValueAtTime(0.001, now);
+      g.gain.exponentialRampToValueAtTime(0.09, now + 0.03);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.45);
+      osc.connect(g);
+      g.connect(ac.destination);
+      osc.start(now);
+      osc.stop(now + 0.48);
+    }
+
     // =========================================================================
     // 6. Canvas Sizing & Ambient Cosmic Particles
     // =========================================================================
@@ -1419,8 +1869,10 @@
     // 8. Star Lifecycle (Spawn on Finger Open, Vanish All on Fist)
     // =========================================================================
     function createBurstParticles(x, y, color, count = 18, speedScale = 1) {
-      for (let i = 0; i < count; i++) {
-        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.45;
+      const allowed = Math.max(0, MAX_PARTICLES - state.particles.length);
+      const spawnCount = Math.min(count, allowed);
+      for (let i = 0; i < spawnCount; i++) {
+        const angle = (Math.PI * 2 * i) / Math.max(1, spawnCount) + (Math.random() - 0.5) * 0.45;
         const speed = (1.6 + Math.random() * 3.8) * speedScale;
         state.particles.push({
           x,
@@ -1512,6 +1964,8 @@
       });
 
       state.stars = [];
+      state.neonStrokes = [];
+      state.activeNeonStroke = null;
       state.demoFingersRaised = 0;
       state.shockwaves.push({
         x: collapseX,
@@ -1821,6 +2275,9 @@
       state.detectedHands = processedHands;
       fingerCountPillEl.textContent = `펼친 손가락 ${totalConfirmedExtended}개`;
 
+      // Process Wonder & Creative Hand Skills (Energy Sphere, Telekinesis, Neon Drawing, Kaleidoscope, Bubble Pop)
+      processAdvancedHandSkills(processedHands, nowMs);
+
       // Fist Hold (Star Clear) & Lightning HUD Status Logic
       const anyLightningCharged = processedHands.some((h) => h.lightningCharged);
       const maxLightningProgress = processedHands.reduce(
@@ -1880,6 +2337,553 @@
         } else if (state.cameraActive) {
           setStatus("ready", "카메라 활성 · 손 대기 중");
           gestureStateLabelEl.textContent = "손을 카메라 화면 안에 보여 주세요";
+        }
+      }
+    }
+
+    // =========================================================================
+    // 9.5 Multimodal Face + Advanced Hand AR Skills (Fire + Fun 3 + Wonder 3 + Creative 3)
+    // =========================================================================
+    function getBlendshapeScore(categories, name) {
+      if (!categories) return 0;
+      const found = categories.find((c) => c.categoryName === name);
+      return found ? found.score : 0;
+    }
+
+    function spawnFireBreathParticles(ox, oy, intensity = 1) {
+      const count = Math.round(5 + intensity * 6);
+      for (let i = 0; i < count; i++) {
+        if (state.fireParticles.length > 210) break;
+        const angle = Math.random() * Math.PI * 2;
+        const spread = (Math.random() * 0.9 + 0.15) * (2.6 + intensity * 2.2);
+        state.fireParticles.push({
+          x: ox + (Math.random() - 0.5) * 18,
+          y: oy + (Math.random() - 0.5) * 12,
+          vx: Math.cos(angle) * spread,
+          vy: Math.sin(angle) * spread - 0.4,
+          z: 0.02 + Math.random() * 0.08, // 0 -> 1 zooms straight toward camera!
+          vz: 0.028 + Math.random() * 0.024,
+          baseR: 12 + Math.random() * 14,
+          life: 0,
+          maxLife: 24 + Math.random() * 16,
+          spin: (Math.random() - 0.5) * 0.16,
+        });
+      }
+    }
+
+    function spawnWinkHearts(ox, oy, dirX = 0) {
+      const colors = ["#ff4d8d", "#fb7185", "#f472b6", "#fda4af", "#ffd97d"];
+      for (let i = 0; i < 7; i++) {
+        if (state.hearts.length > 60) break;
+        const spreadAngle = -Math.PI / 2 + dirX * 0.45 + (Math.random() - 0.5) * 1.2;
+        const speed = 3.2 + Math.random() * 3.8;
+        state.hearts.push({
+          x: ox,
+          y: oy,
+          vx: Math.cos(spreadAngle) * speed,
+          vy: Math.sin(spreadAngle) * speed - 1.2,
+          size: 13 + Math.random() * 14,
+          alpha: 1,
+          rotation: (Math.random() - 0.5) * 0.5,
+          rotSpeed: (Math.random() - 0.5) * 0.06,
+          color: colors[i % colors.length],
+          isNote: i === 6,
+        });
+      }
+      playWinkHeartChime();
+    }
+
+    function spawnRainbowPetal() {
+      if (state.petals.length > 90) return;
+      const colors = ["#fda4af", "#fde68a", "#a7f3d0", "#93c5fd", "#d8b4fe", "#fbcfe8"];
+      state.petals.push({
+        x: Math.random() * viewportW,
+        y: -16,
+        vx: (Math.random() - 0.5) * 1.8,
+        vy: 1.6 + Math.random() * 2.2,
+        size: 6 + Math.random() * 7,
+        rotation: Math.random() * Math.PI * 2,
+        rotSpeed: (Math.random() - 0.5) * 0.09,
+        swayPhase: Math.random() * Math.PI * 2,
+        alpha: 0.95,
+        color: colors[Math.floor(Math.random() * colors.length)],
+      });
+    }
+
+    function spawnBubble(ox, oy) {
+      if (state.bubbles.length > 36) return;
+      state.bubbles.push({
+        x: ox + (Math.random() - 0.5) * 34,
+        y: oy + (Math.random() - 0.5) * 16,
+        vx: (Math.random() - 0.5) * 2.4,
+        vy: -(1.2 + Math.random() * 2.1),
+        r: 16 + Math.random() * 22,
+        wobblePhase: Math.random() * Math.PI * 2,
+        hue: Math.random() * 360,
+        alpha: 0.92,
+        bornAt: performance.now(),
+        maxAge: 5200 + Math.random() * 2600,
+      });
+    }
+
+    function processFaceDetection(result, nowMs) {
+      const faceList = result?.faceLandmarks || [];
+      if (faceList.length === 0) {
+        state.face.detected = false;
+        state.face.fireActive = false;
+        state.face.laserActive = false;
+        state.face.haloActive = false;
+        state.face.rainbowAlpha = Math.max(0, state.face.rainbowAlpha - 0.04);
+        return;
+      }
+
+      const metrics = getVideoCoverMetrics();
+      const lms = faceList[0];
+      const bs = result?.faceBlendshapes?.[0]?.categories || [];
+
+      const pt = (idx) => landmarkToCanvas(lms[idx], metrics);
+      const upperLip = pt(13);
+      const lowerLip = pt(14);
+      const mouthCenter = { x: (upperLip.x + lowerLip.x) * 0.5, y: (upperLip.y + lowerLip.y) * 0.5 };
+      const forehead = pt(10);
+      const leftCheek = pt(234);
+      const rightCheek = pt(454);
+      const faceWidth = Math.max(90, Math.hypot(rightCheek.x - leftCheek.x, rightCheek.y - leftCheek.y));
+
+      // Eyes (use iris landmarks 468/473 if present, else eye corner midpoints)
+      const leftEye = lms[468]
+        ? pt(468)
+        : { x: (pt(33).x + pt(133).x) * 0.5, y: (pt(33).y + pt(133).y) * 0.5 };
+      const rightEye = lms[473]
+        ? pt(473)
+        : { x: (pt(362).x + pt(263).x) * 0.5, y: (pt(362).y + pt(263).y) * 0.5 };
+
+      const noseTip = pt(1);
+      const headTiltRad = Math.atan2(rightEye.y - leftEye.y, rightEye.x - leftEye.x);
+      let headTiltDeg = (headTiltRad * 180) / Math.PI;
+      if (headTiltDeg > 90) headTiltDeg -= 180;
+      if (headTiltDeg < -90) headTiltDeg += 180;
+
+      // Blendshape scores + geometric jaw fallback
+      const lipGapRatio = Math.hypot(lowerLip.x - upperLip.x, lowerLip.y - upperLip.y) / faceWidth;
+      const jawOpen = Math.max(getBlendshapeScore(bs, "jawOpen"), lipGapRatio * 2.1);
+      const blinkL = getBlendshapeScore(bs, "eyeBlinkLeft");
+      const blinkR = getBlendshapeScore(bs, "eyeBlinkRight");
+      const smile = (getBlendshapeScore(bs, "mouthSmileLeft") + getBlendshapeScore(bs, "mouthSmileRight")) * 0.5;
+      const browUp = Math.max(
+        getBlendshapeScore(bs, "browInnerUp"),
+        (getBlendshapeScore(bs, "browOuterUpLeft") + getBlendshapeScore(bs, "browOuterUpRight")) * 0.5
+      );
+      const cheekPuff = Math.max(
+        getBlendshapeScore(bs, "cheekPuff"),
+        getBlendshapeScore(bs, "mouthPucker") * 0.72
+      );
+
+      state.face.detected = true;
+      state.face.mouth = mouthCenter;
+      state.face.leftEye = leftEye;
+      state.face.rightEye = rightEye;
+      state.face.forehead = forehead;
+      state.face.headCenter = noseTip;
+      state.face.faceWidth = faceWidth;
+      state.face.jawOpen = jawOpen;
+      state.face.smile = smile;
+      state.face.browUp = browUp;
+      state.face.cheekPuff = cheekPuff;
+      state.face.headTiltDeg = headTiltDeg;
+
+      // 1) CORE REQUEST: Open mouth -> Front-facing 3D Dragon Fire Breath!
+      if (jawOpen > 0.36) {
+        state.face.fireActive = true;
+        spawnFireBreathParticles(mouthCenter.x, mouthCenter.y, Math.min(1.5, jawOpen * 1.7));
+        if (nowMs - state.face.lastFireSoundAt > 260) {
+          state.face.lastFireSoundAt = nowMs;
+          playFireBreathWhoosh();
+        }
+      } else {
+        state.face.fireActive = false;
+      }
+
+      // 2) FUN 1: Wink Heart Cannon
+      const winkDiff = Math.abs(blinkL - blinkR);
+      if (winkDiff > 0.42 && Math.max(blinkL, blinkR) > 0.55 && nowMs - state.face.lastWinkAt > 680) {
+        state.face.lastWinkAt = nowMs;
+        const winkingLeft = blinkL > blinkR;
+        const eyeOrigin = winkingLeft ? leftEye : rightEye;
+        spawnWinkHearts(eyeOrigin.x, eyeOrigin.y, winkingLeft ? -0.8 : 0.8);
+      }
+
+      // 3) FUN 2: Big Smile -> Rainbow Arch & Pastel Petals Shower
+      if (smile > 0.52) {
+        state.face.rainbowAlpha = Math.min(1, state.face.rainbowAlpha + 0.08);
+        if (Math.random() < 0.65) spawnRainbowPetal();
+      } else {
+        state.face.rainbowAlpha = Math.max(0, state.face.rainbowAlpha - 0.045);
+      }
+
+      // 4) FUN 3: Cheek Puff / Lip Pucker -> Iridescent Bubbles
+      if (cheekPuff > 0.34 && nowMs - state.face.lastBubbleAt > 170) {
+        state.face.lastBubbleAt = nowMs;
+        spawnBubble(mouthCenter.x, mouthCenter.y);
+      }
+
+      // 5) WONDER 1: Eyebrow Raise -> Superhero Laser Eyes
+      if (browUp > 0.46) {
+        state.face.laserActive = true;
+        if (nowMs - state.face.lastLaserSoundAt > 240) {
+          state.face.lastLaserSoundAt = nowMs;
+          playLaserBeamHum();
+        }
+      } else {
+        state.face.laserActive = false;
+      }
+
+      // 6) CREATIVE 2: Head Tilt -> Sacred Sound Halo & Harmonic Synth
+      if (Math.abs(headTiltDeg) > 14) {
+        state.face.haloActive = true;
+        if (nowMs - state.face.lastHaloNoteAt > 360) {
+          state.face.lastHaloNoteAt = nowMs;
+          playHaloChord(headTiltDeg > 0);
+        }
+      } else {
+        state.face.haloActive = false;
+      }
+    }
+
+    function processAdvancedHandSkills(processedHands, nowMs) {
+      // A) Interactive Bubble Pop with ANY extended fingertip!
+      if (state.bubbles.length > 0 && processedHands.length > 0) {
+        for (const hand of processedHands) {
+          for (let f = 0; f < 5; f++) {
+            if (!hand.confirmedFingers[f]) continue;
+            const tip = hand.points[FINGER_TIP_INDICES[f]];
+            for (let b = state.bubbles.length - 1; b >= 0; b--) {
+              const bub = state.bubbles[b];
+              if (Math.hypot(tip.x - bub.x, tip.y - bub.y) < bub.r + 14) {
+                state.shockwaves.push({
+                  x: bub.x,
+                  y: bub.y,
+                  radius: bub.r * 0.6,
+                  maxRadius: bub.r * 1.9,
+                  alpha: 0.85,
+                  color: `hsl(${bub.hue}, 90%, 75%)`,
+                });
+                createBurstParticles(bub.x, bub.y, `hsl(${bub.hue}, 95%, 80%)`, 12, 1.1);
+                playBubblePopSound();
+                state.bubbles.splice(b, 1);
+              }
+            }
+          }
+        }
+      }
+
+      // B) WONDER 2: Two-Hand Energy Sphere (Kamehameha)
+      if (processedHands.length >= 2) {
+        const h1 = processedHands[0];
+        const h2 = processedHands[1];
+        const c1 = h1.confirmedFingers.filter(Boolean).length;
+        const c2 = h2.confirmedFingers.filter(Boolean).length;
+        const dist = Math.hypot(h1.palmCanvas.x - h2.palmCanvas.x, h1.palmCanvas.y - h2.palmCanvas.y);
+
+        if (c1 >= 3 && c2 >= 3 && dist >= 65 && dist <= 430) {
+          state.energySphere.active = true;
+          state.energySphere.x = (h1.palmCanvas.x + h2.palmCanvas.x) * 0.5;
+          state.energySphere.y = (h1.palmCanvas.y + h2.palmCanvas.y) * 0.5;
+          state.energySphere.radius = Math.max(26, Math.min(115, dist * 0.34));
+          state.energySphere.leftPos = h1.palmCanvas;
+          state.energySphere.rightPos = h2.palmCanvas;
+
+          // Rapid outward spread burst!
+          if (
+            state.energySphere.prevDist > 0 &&
+            dist - state.energySphere.prevDist > 42 &&
+            nowMs - state.energySphere.lastBurstAt > 800
+          ) {
+            state.energySphere.lastBurstAt = nowMs;
+            state.shockwaves.push({
+              x: state.energySphere.x,
+              y: state.energySphere.y,
+              radius: state.energySphere.radius,
+              maxRadius: state.energySphere.radius * 3.4,
+              alpha: 0.95,
+              color: "#38bdf8",
+            });
+            createBurstParticles(state.energySphere.x, state.energySphere.y, "#c4b5fd", 26, 2.0);
+            playLightningChargeReady();
+          }
+          state.energySphere.prevDist = dist;
+        } else {
+          state.energySphere.active = false;
+          state.energySphere.prevDist = 0;
+        }
+      } else {
+        state.energySphere.active = false;
+        state.energySphere.prevDist = 0;
+      }
+
+      // C) WONDER 3: Pinch (Thumb + Index) Star Telekinesis
+      let pinchFound = false;
+      for (const hand of processedHands) {
+        const thumbTip = hand.points[4];
+        const indexTip = hand.points[8];
+        const pinchDist = Math.hypot(thumbTip.x - indexTip.x, thumbTip.y - indexTip.y);
+        if (!hand.isFist && pinchDist < Math.max(30, hand.handRadius * 0.38) && state.stars.length > 0) {
+          pinchFound = true;
+          const px = (thumbTip.x + indexTip.x) * 0.5;
+          const py = (thumbTip.y + indexTip.y) * 0.5;
+          state.telekinesis.active = true;
+          state.telekinesis.pinchX = px;
+          state.telekinesis.pinchY = py;
+
+          let targetStar = state.stars.find((s) => s.id === state.telekinesis.starId);
+          if (!targetStar) {
+            // Grab nearest star
+            let bestDist = Infinity;
+            for (const s of state.stars) {
+              const d = Math.hypot(s.x - px, s.y - py);
+              if (d < bestDist) {
+                bestDist = d;
+                targetStar = s;
+              }
+            }
+            if (targetStar) state.telekinesis.starId = targetStar.id;
+          }
+          if (targetStar) {
+            targetStar.targetX = px;
+            targetStar.targetY = py - 24;
+          }
+          break;
+        }
+      }
+      if (!pinchFound) {
+        state.telekinesis.active = false;
+        state.telekinesis.starId = null;
+      }
+
+      // D) CREATIVE 1: Index-Only Air Neon Drawing ([F, T, F, F, F])
+      let drawingHand = null;
+      for (const hand of processedHands) {
+        const f = hand.confirmedFingers;
+        if (!f[0] && f[1] && !f[2] && !f[3] && !f[4]) {
+          drawingHand = hand;
+          break;
+        }
+      }
+      if (drawingHand && !state.telekinesis.active) {
+        const tip = drawingHand.points[8];
+        if (!state.activeNeonStroke) {
+          state.activeNeonStroke = { points: [], hueOffset: (nowMs * 0.08) % 360 };
+          state.neonStrokes.push(state.activeNeonStroke);
+          if (state.neonStrokes.length > 14) state.neonStrokes.shift();
+        }
+        const pts = state.activeNeonStroke.points;
+        const last = pts[pts.length - 1];
+        if (!last || Math.hypot(tip.x - last.x, tip.y - last.y) > 4) {
+          pts.push({ x: tip.x, y: tip.y, bornAt: nowMs, hue: (state.activeNeonStroke.hueOffset + pts.length * 4) % 360 });
+          if (pts.length > 90) pts.shift();
+        }
+      } else {
+        state.activeNeonStroke = null;
+      }
+
+      // E) CREATIVE 3: Peace / V-Sign (✌️) Kaleidoscope Hologram Prism ([F, T, T, F, F])
+      const activeKals = [];
+      for (const hand of processedHands) {
+        const f = hand.confirmedFingers;
+        if (!f[0] && f[1] && f[2] && !f[3] && !f[4]) {
+          const iTip = hand.points[8];
+          const mTip = hand.points[12];
+          const cx = (iTip.x + mTip.x) * 0.5;
+          const cy = (iTip.y + mTip.y) * 0.5;
+          const spread = Math.max(46, Math.hypot(iTip.x - mTip.x, iTip.y - mTip.y) * 1.25);
+          const angle = Math.atan2(mTip.y - iTip.y, mTip.x - iTip.x);
+          activeKals.push({ x: cx, y: cy, radius: Math.min(130, spread), angle });
+        }
+      }
+      state.kaleidoscopes = activeKals;
+    }
+
+    // =========================================================================
+    // 9.6 AR Skill Book UI & Instant Preview Controller
+    // =========================================================================
+    function renderSkillBook() {
+      const filter = state.skillbookFilter;
+      const list = filter === "all" ? AR_SKILLS : AR_SKILLS.filter((s) => s.cat === filter);
+      skillbookListEl.innerHTML = "";
+      const frag = document.createDocumentFragment();
+
+      for (const skill of list) {
+        const card = document.createElement("div");
+        card.className = "skill-card" + (state.activeSkillSet.has(skill.id) ? " active-now" : "");
+        card.dataset.skillId = skill.id;
+        card.innerHTML = `
+          <div class="skill-card-info">
+            <div class="skill-card-top">
+              <span class="skill-badge-cat ${skill.cat}">${skill.catLabel}</span>
+              <span class="skill-card-name">${skill.emoji} ${skill.name}</span>
+            </div>
+            <div class="skill-card-desc">${skill.desc}</div>
+          </div>
+          <button class="skill-try-btn" type="button" data-try="${skill.id}">${skill.tryLabel}</button>
+        `;
+        frag.appendChild(card);
+      }
+      skillbookListEl.appendChild(frag);
+    }
+
+    function setSkillbookOpen(open) {
+      state.skillbookOpen = open;
+      skillbookDrawerEl.classList.toggle("open", open);
+      btnSkillbookEl.classList.toggle("active", open);
+      btnSkillbookEl.setAttribute("aria-expanded", String(open));
+    }
+
+    function triggerSkillPreview(skillId) {
+      ensureAudioContext();
+      const now = performance.now();
+      const cx = viewportW * 0.5;
+      const cy = viewportH * 0.54;
+
+      if (!state.cameraActive && !state.demoMode) {
+        setDemoMode(true);
+      }
+
+      switch (skillId) {
+        case "stars":
+          triggerDemoFingerOpen();
+          break;
+        case "fistClear":
+          triggerDemoFist();
+          break;
+        case "lightning":
+          toggleDemoLightning();
+          break;
+        case "fireBreath":
+          state.demoEffectTimers.fireBreath = now + 2600;
+          playFireBreathWhoosh();
+          showToast("🔥 정면 드래곤 불꽃 방사 발동!", "fire");
+          break;
+        case "winkHeart":
+          state.demoEffectTimers.winkHeart = now + 1500;
+          spawnWinkHearts(cx - 50, cy - 40, -0.3);
+          spawnWinkHearts(cx + 50, cy - 40, 0.3);
+          showToast("😎 윙크 하트 빔 발사!");
+          break;
+        case "smileRainbow":
+          state.demoEffectTimers.smileRainbow = now + 3600;
+          for (let i = 0; i < 18; i++) spawnRainbowPetal();
+          playConstellationComplete();
+          showToast("🌈 활짝 미소 무지개 & 꽃잎 샤워!", "gold");
+          break;
+        case "cheekBubble":
+          state.demoEffectTimers.cheekBubble = now + 2600;
+          for (let i = 0; i < 10; i++) spawnBubble(cx, cy);
+          playBubblePopSound();
+          showToast("🫧 무지개 비눗방울 방출! 손끝으로 터뜨려 보세요");
+          break;
+        case "laserEyes":
+          state.demoEffectTimers.laserEyes = now + 2600;
+          playLaserBeamHum();
+          showToast("👁️ 눈썹 레이저 아이 빔 가동!", "electric");
+          break;
+        case "energySphere":
+          state.demoEffectTimers.energySphere = now + 3200;
+          playLightningChargeReady();
+          showToast("🌀 양손 플라즈마 에너지파 생성!", "electric");
+          break;
+        case "telekinesis":
+          if (state.stars.length === 0) {
+            spawnStar(cx - 90, cy, "염력 테스트");
+            spawnStar(cx + 90, cy - 30, "염력 테스트");
+          }
+          state.demoEffectTimers.telekinesis = now + 3000;
+          showToast("🧲 핀치 염력 — 별이 손끝 궤도를 따라 움직입니다!");
+          break;
+        case "neonDraw": {
+          state.demoEffectTimers.neonDraw = now + 3500;
+          // Draw an infinity / heart neon ribbon in midair
+          const stroke = { points: [], hueOffset: (now * 0.1) % 360 };
+          for (let i = 0; i <= 56; i++) {
+            const t = (i / 56) * Math.PI * 2;
+            const hx = cx + 16 * Math.pow(Math.sin(t), 3) * 6.5;
+            const hy = cy - (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * 6.5;
+            stroke.points.push({ x: hx, y: hy, bornAt: now + i * 22, hue: (stroke.hueOffset + i * 6) % 360 });
+          }
+          state.neonStrokes.push(stroke);
+          playStarChime(5);
+          showToast("🖌️ 공중 네온 하트 라이트 페인팅!", "gold");
+          break;
+        }
+        case "headHalo":
+          state.demoEffectTimers.headHalo = now + 3400;
+          playHaloChord(true);
+          showToast("🎵 고개 기울기 사운드 마법진 오라 활성화!");
+          break;
+        case "kaleidoscope":
+          state.demoEffectTimers.kaleidoscope = now + 3400;
+          playStarChime(7);
+          showToast("🌌 브이(✌️) 8방향 만화경 홀로그램 프리즘!");
+          break;
+      }
+    }
+
+    function updateActiveSkillBadges(nowMs) {
+      const active = [];
+      const activeIds = new Set();
+      const hasDemo = (id) => (state.demoEffectTimers[id] || 0) > nowMs;
+
+      if (state.face.fireActive || hasDemo("fireBreath")) {
+        active.push({ label: "🔥 정면 불꽃 방사", cls: "fire" });
+        activeIds.add("fireBreath");
+      }
+      if (nowMs - state.face.lastWinkAt < 1100 || hasDemo("winkHeart")) {
+        active.push({ label: "😎 윙크 하트 빔", cls: "fun" });
+        activeIds.add("winkHeart");
+      }
+      if (state.face.rainbowAlpha > 0.25 || hasDemo("smileRainbow")) {
+        active.push({ label: "🌈 미소 무지개", cls: "fun" });
+        activeIds.add("smileRainbow");
+      }
+      if (state.bubbles.length > 0 || hasDemo("cheekBubble")) {
+        active.push({ label: "🫧 비눗방울", cls: "fun" });
+        activeIds.add("cheekBubble");
+      }
+      if (state.face.laserActive || hasDemo("laserEyes")) {
+        active.push({ label: "👁️ 레이저 아이", cls: "wonder" });
+        activeIds.add("laserEyes");
+      }
+      if (state.energySphere.active || hasDemo("energySphere")) {
+        active.push({ label: "🌀 양손 에너지파", cls: "wonder" });
+        activeIds.add("energySphere");
+      }
+      if (state.telekinesis.active || hasDemo("telekinesis")) {
+        active.push({ label: "🧲 핀치 별 염력", cls: "wonder" });
+        activeIds.add("telekinesis");
+      }
+      if (state.activeNeonStroke || hasDemo("neonDraw")) {
+        active.push({ label: "🖌️ 공중 네온 드로잉", cls: "creative" });
+        activeIds.add("neonDraw");
+      }
+      if (state.face.haloActive || hasDemo("headHalo")) {
+        active.push({ label: "🎵 사운드 마법진", cls: "creative" });
+        activeIds.add("headHalo");
+      }
+      if (state.kaleidoscopes.length > 0 || hasDemo("kaleidoscope")) {
+        active.push({ label: "🌌 만화경 홀로그램", cls: "creative" });
+        activeIds.add("kaleidoscope");
+      }
+
+      const sig = active.map((a) => a.label).join("|");
+      if (sig !== state.lastBadgeSignature) {
+        state.lastBadgeSignature = sig;
+        state.activeSkillSet = activeIds;
+        activeSkillsStripEl.innerHTML = active
+          .map((a) => `<span class="skill-pill ${a.cls}">${a.label}</span>`)
+          .join("");
+        if (state.skillbookOpen) {
+          for (const card of skillbookListEl.children) {
+            card.classList.toggle("active-now", activeIds.has(card.dataset.skillId));
+          }
         }
       }
     }
@@ -2483,22 +3487,568 @@
       }
     }
 
+    // =========================================================================
+    // 10.5 Extended AR Visuals Renderer (Fire + Fun 3 + Wonder 3 + Creative 3)
+    // =========================================================================
+    function drawHeartShape(x, y, size, rotation, color, alpha) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rotation);
+      ctx.globalAlpha = Math.max(0, alpha);
+      ctx.fillStyle = color;
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 14;
+      ctx.beginPath();
+      const s = size * 0.55;
+      ctx.moveTo(0, s * 0.45);
+      ctx.bezierCurveTo(-s * 1.2, -s * 0.35, -s * 0.65, -s * 1.35, 0, -s * 0.45);
+      ctx.bezierCurveTo(s * 0.65, -s * 1.35, s * 1.2, -s * 0.35, 0, s * 0.45);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawSacredHalo(cx, cy, radius, tiltDeg, timeSec) {
+      const isRight = tiltDeg >= 0;
+      const primary = isRight ? "#ffd97d" : "#c4b5fd";
+      const secondary = isRight ? "#38bdf8" : "#f472b6";
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.shadowColor = primary;
+      ctx.shadowBlur = 16;
+
+      // Outer rotating sacred ring
+      ctx.save();
+      ctx.rotate(timeSec * (isRight ? 0.9 : -0.9));
+      ctx.strokeStyle = primary;
+      ctx.globalAlpha = 0.72;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, radius, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Inscribed 8-point sacred geometry star
+      for (let k = 0; k < 2; k++) {
+        ctx.beginPath();
+        for (let i = 0; i <= 4; i++) {
+          const a = (i * Math.PI) / 2 + k * (Math.PI / 4);
+          const px = Math.cos(a) * radius * 0.86;
+          const py = Math.sin(a) * radius * 0.86;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.strokeStyle = secondary;
+        ctx.globalAlpha = 0.52;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // 24 radial audio visualizer bars pulsing around the halo
+      const bars = 24;
+      for (let i = 0; i < bars; i++) {
+        const a = (i / bars) * Math.PI * 2 + timeSec * 0.5;
+        const barH = 10 + Math.abs(Math.sin(timeSec * 7.5 + i * 0.7)) * 22;
+        const x1 = Math.cos(a) * (radius + 6);
+        const y1 = Math.sin(a) * (radius + 6);
+        const x2 = Math.cos(a) * (radius + 6 + barH);
+        const y2 = Math.sin(a) * (radius + 6 + barH);
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.strokeStyle = i % 2 === 0 ? primary : secondary;
+        ctx.globalAlpha = 0.8;
+        ctx.lineWidth = 2.6;
+        ctx.lineCap = "round";
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawKaleidoscopePrism(cx, cy, radius, baseAngle, timeSec) {
+      const petals = 8;
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(baseAngle + timeSec * 1.15);
+      ctx.globalCompositeOperation = "lighter";
+
+      for (let i = 0; i < petals; i++) {
+        ctx.save();
+        ctx.rotate((Math.PI * 2 * i) / petals);
+        const hue = (timeSec * 85 + i * 45) % 360;
+        const grad = ctx.createLinearGradient(0, 0, radius, 0);
+        grad.addColorStop(0, `hsla(${hue}, 100%, 82%, 0.72)`);
+        grad.addColorStop(0.55, `hsla(${(hue + 55) % 360}, 95%, 65%, 0.42)`);
+        grad.addColorStop(1, "rgba(0,0,0,0)");
+
+        ctx.fillStyle = grad;
+        ctx.strokeStyle = `hsla(${(hue + 25) % 360}, 100%, 80%, 0.82)`;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.quadraticCurveTo(radius * 0.52, -radius * 0.28, radius, 0);
+        ctx.quadraticCurveTo(radius * 0.52, radius * 0.28, 0, 0);
+        ctx.fill();
+        ctx.stroke();
+
+        // Inner geometric prism diamond
+        ctx.beginPath();
+        ctx.moveTo(radius * 0.28, 0);
+        ctx.lineTo(radius * 0.52, -radius * 0.12);
+        ctx.lineTo(radius * 0.76, 0);
+        ctx.lineTo(radius * 0.52, radius * 0.12);
+        ctx.closePath();
+        ctx.strokeStyle = "rgba(255,255,255,0.65)";
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Central crystal core
+      const core = ctx.createRadialGradient(0, 0, 0, 0, 0, radius * 0.28);
+      core.addColorStop(0, "rgba(255,255,255,0.95)");
+      core.addColorStop(0.5, "rgba(196,181,253,0.55)");
+      core.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = core;
+      ctx.beginPath();
+      ctx.arc(0, 0, radius * 0.28, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawEnergySphereVisual(cx, cy, radius, leftPos, rightPos, timeSec) {
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+
+      // Layered plasma sphere glow
+      const pulse = 0.94 + Math.sin(timeSec * 12) * 0.08;
+      const r = radius * pulse;
+      const grad = ctx.createRadialGradient(cx, cy, 2, cx, cy, r * 1.55);
+      grad.addColorStop(0, "rgba(255, 255, 255, 0.95)");
+      grad.addColorStop(0.28, "rgba(125, 211, 252, 0.85)");
+      grad.addColorStop(0.58, "rgba(99, 102, 241, 0.45)");
+      grad.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r * 1.55, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Rotating inner vortex rings
+      for (let i = 0; i < 2; i++) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(timeSec * (i === 0 ? 4.2 : -5.1));
+        ctx.strokeStyle = i === 0 ? "rgba(186, 230, 253, 0.8)" : "rgba(196, 181, 253, 0.75)";
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, r * 0.92, r * 0.36, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+      ctx.restore();
+
+      // Connecting lightning arcs from both palms into the energy sphere
+      if (leftPos && rightPos) {
+        strokeLightningPath(buildLightningBolt(leftPos.x, leftPos.y, cx, cy, 18, 3), 1.8, "#38bdf8", 0.9);
+        strokeLightningPath(buildLightningBolt(rightPos.x, rightPos.y, cx, cy, 18, 3), 1.8, "#818cf8", 0.9);
+      }
+    }
+
+    function drawLaserBeamFromEye(ex, ey, targetX, targetY) {
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      ctx.lineCap = "round";
+
+      // Wide outer red-cyan plasma glow
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.55)";
+      ctx.shadowColor = "#38bdf8";
+      ctx.shadowBlur = 24;
+      ctx.lineWidth = 16;
+      ctx.beginPath();
+      ctx.moveTo(ex, ey);
+      ctx.lineTo(targetX, targetY);
+      ctx.stroke();
+
+      // Mid energetic magenta-cyan beam
+      ctx.strokeStyle = "rgba(244, 63, 94, 0.78)";
+      ctx.lineWidth = 7.5;
+      ctx.stroke();
+
+      // White-hot core beam
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      // Eye iris lens flare
+      const flare = ctx.createRadialGradient(ex, ey, 0, ex, ey, 28);
+      flare.addColorStop(0, "rgba(255, 255, 255, 1)");
+      flare.addColorStop(0.35, "rgba(251, 113, 133, 0.85)");
+      flare.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = flare;
+      ctx.beginPath();
+      ctx.arc(ex, ey, 28, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawExtendedAREffects(nowMs, timeSec) {
+      const hasDemo = (id) => (state.demoEffectTimers[id] || 0) > nowMs;
+      const cx = viewportW * 0.5;
+      const cy = viewportH * 0.54;
+
+      // -----------------------------------------------------------------------
+      // 1) CREATIVE 2: Head-Tilt Sacred Sound Halo (behind face/foreground)
+      // -----------------------------------------------------------------------
+      if (state.face.haloActive || hasDemo("headHalo")) {
+        const hx = state.face.detected ? state.face.headCenter.x : cx;
+        const hy = state.face.detected ? state.face.headCenter.y - 10 : cy - 20;
+        const hr = state.face.detected ? state.face.faceWidth * 0.92 : 125;
+        const tilt = state.face.detected ? state.face.headTiltDeg : Math.sin(timeSec * 2) * 22;
+        drawSacredHalo(hx, hy, hr, tilt, timeSec);
+      }
+
+      // -----------------------------------------------------------------------
+      // 2) FUN 2: Smile Rainbow Arch & Falling Pastel Petals
+      // -----------------------------------------------------------------------
+      const demoRainbow = hasDemo("smileRainbow");
+      const rainbowAlpha = demoRainbow ? 0.92 : state.face.rainbowAlpha;
+      if (demoRainbow && Math.random() < 0.55) spawnRainbowPetal();
+
+      if (rainbowAlpha > 0.02) {
+        const rx = state.face.detected ? state.face.forehead.x : cx;
+        const ry = state.face.detected ? state.face.forehead.y + 18 : viewportH * 0.34;
+        const baseR = state.face.detected ? state.face.faceWidth * 0.95 : Math.min(viewportW * 0.28, 220);
+        const bands = ["#fb7185", "#fb923c", "#fde047", "#4ade80", "#38bdf8", "#818cf8", "#c084fc"];
+        ctx.save();
+        ctx.lineCap = "round";
+        bands.forEach((col, i) => {
+          ctx.beginPath();
+          ctx.arc(rx, ry, baseR + i * 8, Math.PI * 1.06, Math.PI * 1.94);
+          ctx.strokeStyle = col;
+          ctx.globalAlpha = rainbowAlpha * 0.62;
+          ctx.lineWidth = 7.5;
+          ctx.stroke();
+        });
+        ctx.restore();
+      }
+
+      for (let i = state.petals.length - 1; i >= 0; i--) {
+        const p = state.petals[i];
+        p.x += p.vx + Math.sin(timeSec * 3.2 + p.swayPhase) * 0.9;
+        p.y += p.vy;
+        p.rotation += p.rotSpeed;
+        if (p.y > viewportH + 24) {
+          state.petals.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rotation);
+        ctx.globalAlpha = p.alpha;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, p.size, p.size * 0.52, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // -----------------------------------------------------------------------
+      // 3) CREATIVE 1: Index-Finger Air Neon Light Painting
+      // -----------------------------------------------------------------------
+      const strokeLifeMs = 5500;
+      for (let s = state.neonStrokes.length - 1; s >= 0; s--) {
+        const stroke = state.neonStrokes[s];
+        stroke.points = stroke.points.filter((pt) => nowMs - pt.bornAt < strokeLifeMs);
+        if (stroke.points.length < 2) {
+          if (state.activeNeonStroke !== stroke) state.neonStrokes.splice(s, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        for (let i = 1; i < stroke.points.length; i++) {
+          const prev = stroke.points[i - 1];
+          const curr = stroke.points[i];
+          const age = nowMs - curr.bornAt;
+          if (age < 0) continue;
+          const alpha = Math.max(0, 1 - age / strokeLifeMs);
+          ctx.strokeStyle = `hsla(${curr.hue}, 100%, 70%, ${(alpha * 0.85).toFixed(3)})`;
+          ctx.shadowColor = `hsl(${curr.hue}, 100%, 65%)`;
+          ctx.shadowBlur = 16;
+          ctx.lineWidth = 7 * alpha + 2;
+          ctx.beginPath();
+          ctx.moveTo(prev.x, prev.y);
+          ctx.lineTo(curr.x, curr.y);
+          ctx.stroke();
+
+          ctx.shadowBlur = 0;
+          ctx.strokeStyle = `rgba(255, 255, 255, ${(alpha * 0.9).toFixed(3)})`;
+          ctx.lineWidth = 2.2 * alpha + 0.6;
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // -----------------------------------------------------------------------
+      // 4) CREATIVE 3: V-Sign Kaleidoscope Hologram Prisms
+      // -----------------------------------------------------------------------
+      for (const k of state.kaleidoscopes) {
+        drawKaleidoscopePrism(k.x, k.y, k.radius, k.angle, timeSec);
+      }
+      if (hasDemo("kaleidoscope")) {
+        drawKaleidoscopePrism(cx, cy - 10, 118, 0, timeSec);
+      }
+
+      // -----------------------------------------------------------------------
+      // 5) WONDER 2: Two-Hand Energy Sphere (Kamehameha)
+      // -----------------------------------------------------------------------
+      if (state.energySphere.active) {
+        drawEnergySphereVisual(
+          state.energySphere.x,
+          state.energySphere.y,
+          state.energySphere.radius,
+          state.energySphere.leftPos,
+          state.energySphere.rightPos,
+          timeSec
+        );
+      } else if (hasDemo("energySphere")) {
+        const dSpread = 135 + Math.sin(timeSec * 3.5) * 40;
+        drawEnergySphereVisual(
+          cx,
+          cy,
+          68 + Math.sin(timeSec * 3.5) * 18,
+          { x: cx - dSpread, y: cy + 10 },
+          { x: cx + dSpread, y: cy + 10 },
+          timeSec
+        );
+      }
+
+      // -----------------------------------------------------------------------
+      // 6) WONDER 3: Pinch Star Telekinesis Tether
+      // -----------------------------------------------------------------------
+      if (state.telekinesis.active || hasDemo("telekinesis")) {
+        let star = state.stars.find((s) => s.id === state.telekinesis.starId) || state.stars[0];
+        let px = state.telekinesis.pinchX;
+        let py = state.telekinesis.pinchY;
+        if (!state.telekinesis.active && hasDemo("telekinesis") && star) {
+          px = cx + Math.cos(timeSec * 2.4) * 140;
+          py = cy + Math.sin(timeSec * 3.2) * 70;
+          star.targetX = px;
+          star.targetY = py - 24;
+        }
+        if (star) {
+          ctx.save();
+          ctx.strokeStyle = "#7dd3fc";
+          ctx.shadowColor = "#38bdf8";
+          ctx.shadowBlur = 16;
+          ctx.lineWidth = 2.6;
+          ctx.setLineDash([6, 6]);
+          ctx.beginPath();
+          ctx.moveTo(px, py);
+          ctx.quadraticCurveTo((px + star.x) * 0.5, Math.min(py, star.y) - 35, star.x, star.y);
+          ctx.stroke();
+
+          ctx.setLineDash([]);
+          ctx.beginPath();
+          ctx.arc(star.x, star.y, 32 + Math.sin(timeSec * 8) * 4, 0, Math.PI * 2);
+          ctx.strokeStyle = "rgba(125, 211, 252, 0.8)";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // 7) FUN 3: Iridescent Bubbles (with fingertip touch pop!)
+      // -----------------------------------------------------------------------
+      if (hasDemo("cheekBubble") && Math.random() < 0.22) {
+        spawnBubble(cx, cy + 20);
+      }
+      for (let i = state.bubbles.length - 1; i >= 0; i--) {
+        const b = state.bubbles[i];
+        b.x += b.vx + Math.sin(timeSec * 2.6 + b.wobblePhase) * 0.7;
+        b.y += b.vy;
+        b.hue = (b.hue + 0.8) % 360;
+        const age = nowMs - b.bornAt;
+        if (age > b.maxAge || b.y < -b.r * 2) {
+          if (age > b.maxAge) {
+            state.shockwaves.push({
+              x: b.x,
+              y: b.y,
+              radius: b.r * 0.7,
+              maxRadius: b.r * 1.5,
+              alpha: 0.65,
+              color: `hsl(${b.hue}, 90%, 78%)`,
+            });
+          }
+          state.bubbles.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        const grad = ctx.createRadialGradient(b.x - b.r * 0.3, b.y - b.r * 0.3, b.r * 0.1, b.x, b.y, b.r);
+        grad.addColorStop(0, "rgba(255, 255, 255, 0.55)");
+        grad.addColorStop(0.65, `hsla(${b.hue}, 90%, 75%, 0.14)`);
+        grad.addColorStop(0.92, `hsla(${(b.hue + 80) % 360}, 95%, 75%, 0.58)`);
+        grad.addColorStop(1, "rgba(255, 255, 255, 0.85)");
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Crisp crescent specular highlight
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.82)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.r * 0.72, -Math.PI * 0.82, -Math.PI * 0.45);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // -----------------------------------------------------------------------
+      // 8) FUN 1: Wink Heart & Music Note Cannon
+      // -----------------------------------------------------------------------
+      for (let i = state.hearts.length - 1; i >= 0; i--) {
+        const h = state.hearts[i];
+        h.x += h.vx;
+        h.y += h.vy;
+        h.vy += 0.08;
+        h.rotation += h.rotSpeed;
+        h.alpha -= 0.015;
+        if (h.alpha <= 0) {
+          state.hearts.splice(i, 1);
+          continue;
+        }
+        if (h.isNote) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, h.alpha);
+          ctx.font = `700 ${Math.round(h.size * 1.1)}px Pretendard, sans-serif`;
+          ctx.fillStyle = h.color;
+          ctx.shadowColor = h.color;
+          ctx.shadowBlur = 12;
+          ctx.fillText("♪", h.x, h.y);
+          ctx.restore();
+        } else {
+          drawHeartShape(h.x, h.y, h.size, h.rotation, h.color, h.alpha);
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // 9) WONDER 1: Eyebrow Raise Laser Eyes
+      // -----------------------------------------------------------------------
+      if (state.face.laserActive || hasDemo("laserEyes")) {
+        const lEye = state.face.detected ? state.face.leftEye : { x: cx - 54, y: cy - 48 };
+        const rEye = state.face.detected ? state.face.rightEye : { x: cx + 54, y: cy - 48 };
+        const convergeX = (lEye.x + rEye.x) * 0.5 + Math.sin(timeSec * 8) * 14;
+        const convergeY = viewportH * 0.92;
+        drawLaserBeamFromEye(lEye.x, lEye.y, convergeX - 24, convergeY);
+        drawLaserBeamFromEye(rEye.x, rEye.y, convergeX + 24, convergeY);
+        if (Math.random() < 0.7) {
+          createBurstParticles(convergeX, convergeY - 12, "#7dd3fc", 3, 1.5);
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // 10) CORE REQUEST: Open Mouth -> Front-Facing 3D Dragon Fire Breath!
+      // -----------------------------------------------------------------------
+      if (hasDemo("fireBreath")) {
+        spawnFireBreathParticles(cx, cy + 16, 1.25);
+        if (nowMs - state.face.lastFireSoundAt > 280) {
+          state.face.lastFireSoundAt = nowMs;
+          playFireBreathWhoosh();
+        }
+      }
+
+      if (state.fireParticles.length > 0) {
+        // Warm fiery vignette glow along screen edges while breathing fire
+        const fireStrength = Math.min(1, state.fireParticles.length / 80);
+        const edgeGlow = ctx.createRadialGradient(
+          cx,
+          cy,
+          viewportW * 0.25,
+          cx,
+          cy,
+          Math.max(viewportW, viewportH) * 0.72
+        );
+        edgeGlow.addColorStop(0, "rgba(0,0,0,0)");
+        edgeGlow.addColorStop(1, `rgba(234, 88, 12, ${(fireStrength * 0.26).toFixed(3)})`);
+        ctx.save();
+        ctx.fillStyle = edgeGlow;
+        ctx.fillRect(0, 0, viewportW, viewportH);
+        ctx.restore();
+
+        // Sort back-to-front by z depth so front-rushing flames overlap naturally
+        state.fireParticles.sort((a, b) => a.z - b.z);
+
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        for (let i = state.fireParticles.length - 1; i >= 0; i--) {
+          const fp = state.fireParticles[i];
+          fp.life += 1;
+          fp.z += fp.vz;
+          const perspective = 1 + fp.z * 5.4;
+          fp.x += fp.vx * (1 + fp.z * 2.5);
+          fp.y += fp.vy * (1 + fp.z * 2.5) - 0.55;
+
+          const t = fp.life / fp.maxLife;
+          if (t >= 1 || fp.z > 1.35) {
+            state.fireParticles.splice(i, 1);
+            continue;
+          }
+
+          const radius = fp.baseR * perspective * (1 - t * 0.22);
+          const alpha = (1 - t) * (t < 0.12 ? t / 0.12 : 1) * 0.88;
+
+          const grad = ctx.createRadialGradient(fp.x, fp.y, 0, fp.x, fp.y, radius);
+          if (t < 0.24) {
+            grad.addColorStop(0, `rgba(255, 255, 240, ${alpha.toFixed(3)})`);
+            grad.addColorStop(0.45, `rgba(254, 240, 138, ${(alpha * 0.88).toFixed(3)})`);
+            grad.addColorStop(0.8, `rgba(251, 146, 60, ${(alpha * 0.48).toFixed(3)})`);
+            grad.addColorStop(1, "rgba(0, 0, 0, 0)");
+          } else if (t < 0.62) {
+            grad.addColorStop(0, `rgba(253, 186, 116, ${alpha.toFixed(3)})`);
+            grad.addColorStop(0.45, `rgba(249, 115, 22, ${(alpha * 0.82).toFixed(3)})`);
+            grad.addColorStop(0.82, `rgba(220, 38, 38, ${(alpha * 0.42).toFixed(3)})`);
+            grad.addColorStop(1, "rgba(0, 0, 0, 0)");
+          } else {
+            grad.addColorStop(0, `rgba(239, 68, 68, ${(alpha * 0.72).toFixed(3)})`);
+            grad.addColorStop(0.55, `rgba(153, 27, 27, ${(alpha * 0.42).toFixed(3)})`);
+            grad.addColorStop(1, "rgba(0, 0, 0, 0)");
+          }
+
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(fp.x, fp.y, radius, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+    }
+
     function renderLoop(nowMs) {
       const timeSec = nowMs * 0.001;
 
-      // Run MediaPipe Hand Landmarker when new video frame arrives
+      // Run MediaPipe Hand + Face Landmarkers when new video frame arrives
       if (
         state.cameraActive &&
-        state.handLandmarker &&
+        (state.handLandmarker || state.faceLandmarker) &&
         videoEl.readyState >= 2 &&
         videoEl.currentTime !== state.lastVideoTime
       ) {
         state.lastVideoTime = videoEl.currentTime;
-        try {
-          const result = state.handLandmarker.detectForVideo(videoEl, nowMs);
-          processHandDetections(result, nowMs);
-        } catch (err) {
-          console.warn("HandLandmarker frame error:", err);
+        if (state.handLandmarker) {
+          try {
+            const handResult = state.handLandmarker.detectForVideo(videoEl, nowMs);
+            processHandDetections(handResult, nowMs);
+          } catch (err) {
+            console.warn("HandLandmarker frame error:", err);
+          }
+        }
+        if (state.faceLandmarker) {
+          try {
+            const faceResult = state.faceLandmarker.detectForVideo(videoEl, nowMs);
+            processFaceDetection(faceResult, nowMs);
+          } catch (err) {
+            console.warn("FaceLandmarker frame error:", err);
+          }
         }
       }
 
@@ -2517,50 +4067,87 @@
       drawHandHologram(timeSec);
       updateAndDrawAREffects(nowMs, timeSec);
       drawLightningEffects(nowMs, timeSec);
+      drawExtendedAREffects(nowMs, timeSec);
       ctx.restore();
 
+      updateActiveSkillBadges(nowMs);
       requestAnimationFrame(renderLoop);
     }
 
     // =========================================================================
     // 11. MediaPipe Initialization & Webcam Management
     // =========================================================================
-    async function loadHandLandmarker() {
-      if (state.handLandmarker) return state.handLandmarker;
+    async function loadVisionModels() {
+      if (state.handLandmarker && state.faceLandmarker) return;
 
-      loadingTextEl.textContent = "MediaPipe WASM 및 손 인식 AI 모델 로딩 중...";
+      loadingTextEl.textContent = "MediaPipe 손 + 얼굴 멀티모달 AI 모델 로딩 중...";
       const vision = await FilesetResolver.forVisionTasks(
         "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm"
       );
 
-      const baseOptions = {
-        modelAssetPath:
-          "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
+      const loadHand = async () => {
+        if (state.handLandmarker) return;
+        const opts = {
+          modelAssetPath:
+            "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
+        };
+        try {
+          state.handLandmarker = await HandLandmarker.createFromOptions(vision, {
+            baseOptions: { ...opts, delegate: "GPU" },
+            runningMode: "VIDEO",
+            numHands: 2,
+            minHandDetectionConfidence: 0.62,
+            minHandPresenceConfidence: 0.58,
+            minTrackingConfidence: 0.58,
+          });
+        } catch (gpuErr) {
+          console.warn("HandLandmarker GPU fallback to CPU:", gpuErr);
+          state.handLandmarker = await HandLandmarker.createFromOptions(vision, {
+            baseOptions: { ...opts, delegate: "CPU" },
+            runningMode: "VIDEO",
+            numHands: 2,
+            minHandDetectionConfidence: 0.62,
+            minHandPresenceConfidence: 0.58,
+            minTrackingConfidence: 0.58,
+          });
+        }
       };
 
-      try {
-        state.handLandmarker = await HandLandmarker.createFromOptions(vision, {
-          baseOptions: { ...baseOptions, delegate: "GPU" },
-          runningMode: "VIDEO",
-          numHands: 2,
-          minHandDetectionConfidence: 0.62,
-          minHandPresenceConfidence: 0.58,
-          minTrackingConfidence: 0.58,
-        });
-      } catch (gpuErr) {
-        // Automatic safe fallback to CPU delegate if WebGL/GPU delegate is unavailable
-        console.warn("GPU delegate fallback to CPU:", gpuErr);
-        state.handLandmarker = await HandLandmarker.createFromOptions(vision, {
-          baseOptions: { ...baseOptions, delegate: "CPU" },
-          runningMode: "VIDEO",
-          numHands: 2,
-          minHandDetectionConfidence: 0.62,
-          minHandPresenceConfidence: 0.58,
-          minTrackingConfidence: 0.58,
-        });
-      }
+      const loadFace = async () => {
+        if (state.faceLandmarker) return;
+        const opts = {
+          modelAssetPath:
+            "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",
+        };
+        try {
+          state.faceLandmarker = await FaceLandmarker.createFromOptions(vision, {
+            baseOptions: { ...opts, delegate: "GPU" },
+            runningMode: "VIDEO",
+            numFaces: 1,
+            outputFaceBlendshapes: true,
+            minFaceDetectionConfidence: 0.55,
+            minFacePresenceConfidence: 0.55,
+            minTrackingConfidence: 0.55,
+          });
+        } catch (gpuErr) {
+          console.warn("FaceLandmarker GPU fallback to CPU:", gpuErr);
+          try {
+            state.faceLandmarker = await FaceLandmarker.createFromOptions(vision, {
+              baseOptions: { ...opts, delegate: "CPU" },
+              runningMode: "VIDEO",
+              numFaces: 1,
+              outputFaceBlendshapes: true,
+              minFaceDetectionConfidence: 0.55,
+              minFacePresenceConfidence: 0.55,
+              minTrackingConfidence: 0.55,
+            });
+          } catch (cpuErr) {
+            console.warn("FaceLandmarker unavailable (hand-only mode):", cpuErr);
+          }
+        }
+      };
 
-      return state.handLandmarker;
+      await Promise.all([loadHand(), loadFace()]);
     }
 
     async function startCameraAR() {
@@ -2579,7 +4166,7 @@
           );
         }
 
-        await loadHandLandmarker();
+        await loadVisionModels();
 
         loadingTextEl.textContent = "웹캠 권한을 요청하는 중...";
         const stream = await navigator.mediaDevices.getUserMedia({
@@ -2643,6 +4230,13 @@
       state.handTrackers.clear();
       state.fistHoldStart = 0;
       state.fistProgress = 0;
+      state.face.detected = false;
+      state.face.fireActive = false;
+      state.face.laserActive = false;
+      state.face.haloActive = false;
+      state.energySphere.active = false;
+      state.telekinesis.active = false;
+      state.kaleidoscopes = [];
 
       btnCameraLabelEl.textContent = "카메라 시작";
       btnCameraEl.classList.add("primary");
@@ -2797,6 +4391,24 @@
     btnDemoFistEl.addEventListener("click", () => triggerDemoFist());
     btnDemoLightningEl.addEventListener("click", () => toggleDemoLightning());
 
+    btnSkillbookEl.addEventListener("click", () => setSkillbookOpen(!state.skillbookOpen));
+    btnSkillbookCloseEl.addEventListener("click", () => setSkillbookOpen(false));
+    document.querySelectorAll(".skill-tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        state.skillbookFilter = tab.dataset.cat;
+        document.querySelectorAll(".skill-tab").forEach((t) => {
+          const isSel = t === tab;
+          t.classList.toggle("active", isSel);
+          t.setAttribute("aria-selected", String(isSel));
+        });
+        renderSkillBook();
+      });
+    });
+    skillbookListEl.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-try]");
+      if (btn) triggerSkillPreview(btn.dataset.try);
+    });
+
     // Keyboard shortcuts in demo mode (Space = finger open, F = fist clear, E = 3s lightning / explode)
     window.addEventListener("keydown", (e) => {
       if (!state.demoMode) return;
@@ -2820,6 +4432,7 @@
 
     // Initialize UI & start 60fps render loop
     buildStarSlots();
+    renderSkillBook();
     resizeCanvas();
     initAmbientDust();
     updateStarCounterUI();
