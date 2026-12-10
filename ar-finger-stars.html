@@ -1,0 +1,2829 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>AR Star Motion — 손가락 모션 인식 별자리 AR</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <style>
+    :root {
+      --bg-base: #070912;
+      --surface-glass: rgba(15, 20, 36, 0.62);
+      --surface-glass-strong: rgba(13, 18, 34, 0.82);
+      --border-glass: rgba(255, 255, 255, 0.12);
+      --border-glass-hover: rgba(255, 255, 255, 0.24);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent-gold: #ffd97d;
+      --accent-cyan: #7dd3fc;
+      --accent-violet: #c4b5fd;
+      --accent-rose: #fda4af;
+      --accent-emerald: #6ee7b7;
+      --shadow-soft: 0 18px 50px rgba(0, 0, 0, 0.45);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-pill: 9999px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 20% 20%, #111834 0%, #070912 58%, #04050a 100%);
+      color: var(--text-primary);
+      font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Fullscreen AR Stage */
+    #ar-stage {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      overflow: hidden;
+      background: #05070f;
+    }
+
+    #webcam {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #ar-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Subtle Ambient Vignette */
+    .stage-vignette {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(ellipse at center, transparent 58%, rgba(4, 6, 14, 0.52) 100%);
+      z-index: 5;
+    }
+
+    /* HUD Layer */
+    .hud-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: clamp(12px, 2.2vw, 24px);
+    }
+
+    /* Top Bar */
+    .top-bar {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand-card,
+    .star-counter-card {
+      pointer-events: auto;
+      background: var(--surface-glass);
+      backdrop-filter: blur(18px) saturate(140%);
+      -webkit-backdrop-filter: blur(18px) saturate(140%);
+      border: 1px solid var(--border-glass);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .brand-card {
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(255, 217, 125, 0.25), rgba(125, 211, 252, 0.2));
+      border: 1px solid rgba(255, 217, 125, 0.35);
+      display: grid;
+      place-items: center;
+      color: var(--accent-gold);
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+      color: var(--text-primary);
+    }
+
+    .brand-status {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 3px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      transition: background 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .status-dot.ready {
+      background: var(--accent-emerald);
+      box-shadow: 0 0 10px rgba(110, 231, 183, 0.8);
+    }
+
+    .status-dot.tracking {
+      background: var(--accent-cyan);
+      box-shadow: 0 0 10px rgba(125, 211, 252, 0.9);
+    }
+
+    .status-dot.fist {
+      background: var(--accent-rose);
+      box-shadow: 0 0 12px rgba(253, 164, 175, 0.95);
+    }
+
+    .status-dot.demo {
+      background: var(--accent-violet);
+      box-shadow: 0 0 10px rgba(196, 181, 253, 0.9);
+    }
+
+    .status-dot.lightning {
+      background: #38bdf8;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 1), 0 0 24px rgba(147, 197, 253, 0.8);
+    }
+
+    /* Star Counter Card */
+    .star-counter-card {
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 248px;
+    }
+
+    .counter-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .counter-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      letter-spacing: 0.01em;
+    }
+
+    .counter-value {
+      font-size: 16px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent-gold);
+    }
+
+    .counter-value span {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .star-slots {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 5px;
+    }
+
+    .star-slot {
+      width: 20px;
+      height: 20px;
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: grid;
+      place-items: center;
+      transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      color: rgba(255, 255, 255, 0.18);
+    }
+
+    .star-slot svg {
+      width: 12px;
+      height: 12px;
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .star-slot.active {
+      background: rgba(255, 217, 125, 0.18);
+      border-color: rgba(255, 217, 125, 0.6);
+      color: var(--accent-gold);
+      box-shadow: 0 0 12px rgba(255, 217, 125, 0.32);
+    }
+
+    .star-slot.active svg {
+      transform: scale(1.18);
+    }
+
+    .counter-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .finger-pill {
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: var(--text-primary);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Bottom Dock & Guide */
+    .bottom-area {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .gesture-hint {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      padding: 8px 16px;
+      border-radius: var(--radius-pill);
+      background: rgba(10, 14, 28, 0.56);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .gesture-hint strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .hint-divider {
+      width: 1px;
+      height: 12px;
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .control-dock {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px;
+      background: var(--surface-glass-strong);
+      backdrop-filter: blur(20px) saturate(150%);
+      -webkit-backdrop-filter: blur(20px) saturate(150%);
+      border: 1px solid var(--border-glass);
+      border-radius: var(--radius-pill);
+      box-shadow: var(--shadow-soft);
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .dock-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 9px 14px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .dock-btn:hover {
+      background: rgba(255, 255, 255, 0.13);
+      border-color: var(--border-glass-hover);
+      transform: translateY(-1px);
+    }
+
+    .dock-btn:active {
+      transform: translateY(0) scale(0.98);
+    }
+
+    .dock-btn:focus-visible {
+      outline: 2px solid var(--accent-cyan);
+      outline-offset: 2px;
+    }
+
+    .dock-btn.primary {
+      background: linear-gradient(135deg, #fbbf24, #f59e0b);
+      color: #0b0f1c;
+      box-shadow: 0 6px 20px rgba(251, 191, 36, 0.32);
+    }
+
+    .dock-btn.primary:hover {
+      filter: brightness(1.06);
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+
+    .dock-btn.active {
+      background: rgba(125, 211, 252, 0.18);
+      border-color: rgba(125, 211, 252, 0.45);
+      color: var(--accent-cyan);
+    }
+
+    .dock-btn.danger-soft {
+      background: rgba(253, 164, 175, 0.14);
+      border-color: rgba(253, 164, 175, 0.35);
+      color: var(--accent-rose);
+    }
+
+    .dock-btn.danger-soft:hover {
+      background: rgba(253, 164, 175, 0.24);
+    }
+
+    .dock-btn.electric {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.26), rgba(99, 102, 241, 0.28));
+      border-color: rgba(125, 211, 252, 0.6);
+      color: #e0f2fe;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.28);
+    }
+
+    .dock-btn.electric:hover {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.38), rgba(99, 102, 241, 0.4));
+      border-color: rgba(186, 230, 253, 0.85);
+    }
+
+    .dock-btn.electric.ready {
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      color: #050814;
+      border-color: #e0f2fe;
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.7);
+    }
+
+    .dock-btn svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    .demo-controls {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding-left: 6px;
+      margin-left: 2px;
+      border-left: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .demo-controls.visible {
+      display: inline-flex;
+    }
+
+    /* Center Start / Loading / Error Modal */
+    .center-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: rgba(5, 8, 18, 0.62);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+
+    .center-overlay.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .onboarding-card {
+      width: 100%;
+      max-width: 540px;
+      background: rgba(14, 19, 36, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 26px;
+      padding: 30px 26px 26px;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.6);
+      text-align: center;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 217, 125, 0.12);
+      border: 1px solid rgba(255, 217, 125, 0.3);
+      color: var(--accent-gold);
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+
+    .onboarding-card h2 {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.3;
+      margin-bottom: 10px;
+    }
+
+    .onboarding-card p {
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--text-secondary);
+      margin-bottom: 20px;
+    }
+
+    .rule-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 22px;
+      text-align: left;
+    }
+
+    .rule-item {
+      padding: 13px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .rule-emoji {
+      font-size: 20px;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .rule-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 3px;
+    }
+
+    .rule-desc {
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--text-secondary);
+    }
+
+    .cta-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .cta-main {
+      width: 100%;
+      padding: 14px 20px;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(135deg, #ffd97d 0%, #f59e0b 100%);
+      color: #090d18;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 10px 28px rgba(245, 158, 11, 0.32);
+      transition: all 0.2s ease;
+    }
+
+    .cta-main:hover:not(:disabled) {
+      transform: translateY(-1px);
+      filter: brightness(1.05);
+    }
+
+    .cta-main:disabled {
+      opacity: 0.7;
+      cursor: wait;
+    }
+
+    .cta-secondary {
+      width: 100%;
+      padding: 11px 16px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .cta-secondary:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text-primary);
+    }
+
+    .loading-row {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 14px;
+      font-size: 13px;
+      color: var(--accent-cyan);
+    }
+
+    .loading-row.visible {
+      display: flex;
+    }
+
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(125, 211, 252, 0.25);
+      border-top-color: var(--accent-cyan);
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .error-box {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(253, 164, 175, 0.12);
+      border: 1px solid rgba(253, 164, 175, 0.35);
+      color: #fecdd3;
+      font-size: 12.5px;
+      line-height: 1.5;
+      text-align: left;
+    }
+
+    .error-box.visible {
+      display: block;
+    }
+
+    /* Toast Notification */
+    .toast-container {
+      position: fixed;
+      top: 86px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+      width: min(92vw, 380px);
+    }
+
+    .toast {
+      padding: 10px 16px;
+      border-radius: var(--radius-pill);
+      background: rgba(13, 18, 34, 0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      transform: translateY(-10px) scale(0.96);
+      transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .toast.gold {
+      border-color: rgba(255, 217, 125, 0.55);
+      color: var(--accent-gold);
+    }
+
+    .toast.rose {
+      border-color: rgba(253, 164, 175, 0.55);
+      color: var(--accent-rose);
+    }
+
+    .toast.electric {
+      border-color: rgba(56, 189, 248, 0.7);
+      color: #bae6fd;
+      box-shadow: 0 10px 30px rgba(56, 189, 248, 0.3);
+    }
+
+    /* Responsive Tweaks */
+    @media (max-width: 640px) {
+      .top-bar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .star-counter-card {
+        min-width: 0;
+      }
+
+      .star-slot {
+        width: 100%;
+        height: 22px;
+      }
+
+      .gesture-hint {
+        font-size: 11.5px;
+        gap: 8px;
+        padding: 7px 12px;
+      }
+
+      .hint-divider {
+        display: none;
+      }
+
+      .dock-btn {
+        padding: 8px 11px;
+        font-size: 12px;
+      }
+
+      .rule-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .toast-container {
+        top: 162px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main id="ar-stage" aria-label="손가락 모션 인식 AR 캔버스">
+    <video id="webcam" autoplay playsinline muted></video>
+    <canvas id="ar-canvas"></canvas>
+    <div class="stage-vignette" aria-hidden="true"></div>
+  </main>
+
+  <!-- HUD Overlay -->
+  <section class="hud-layer" aria-label="AR 상태 및 제어 패널">
+    <header class="top-bar">
+      <div class="brand-card">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2l2.9 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14 2 9.27l7.1-1.01L12 2z" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>AR Star Motion</h1>
+          <div class="brand-status">
+            <span id="status-dot" class="status-dot"></span>
+            <span id="status-text">시작 대기 중</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="star-counter-card" aria-live="polite">
+        <div class="counter-header">
+          <span class="counter-label">AR 별자리 컬렉션</span>
+          <div class="counter-value">
+            <strong id="star-count">0</strong><span> / 10</span>
+          </div>
+        </div>
+        <div id="star-slots" class="star-slots" aria-label="생성된 별 10개 표시"></div>
+        <div class="counter-meta">
+          <span id="gesture-state-label">손을 카메라에 비춰 주세요</span>
+          <span id="finger-count-pill" class="finger-pill">펼친 손가락 0개</span>
+        </div>
+      </div>
+    </header>
+
+    <footer class="bottom-area">
+      <div class="gesture-hint" role="note">
+        <span>🖐️ <strong>손가락 펼치기</strong> → 별 +1 (최대 10개)</span>
+        <span class="hint-divider" aria-hidden="true"></span>
+        <span>✊ <strong>주먹 쥐기</strong> → 별 모두 사라짐</span>
+        <span class="hint-divider" aria-hidden="true"></span>
+        <span>⚡ <strong>주먹 3초 유지 → 손바닥 펴기</strong> → 번개 회전 후 폭발!</span>
+      </div>
+
+      <nav class="control-dock" aria-label="AR 제어 버튼">
+        <button id="btn-camera" class="dock-btn primary" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M23 7l-7 5 7 5V7z" />
+            <rect x="1" y="5" width="15" height="14" rx="2" ry="2" />
+          </svg>
+          <span id="btn-camera-label">카메라 시작</span>
+        </button>
+
+        <button id="btn-skeleton" class="dock-btn active" type="button" aria-pressed="true" title="손 랜드마크 표시 전환">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 11V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2" />
+            <path d="M14 10V4a2 2 0 0 0-2-2 2 2 0 0 0-2 2v2" />
+            <path d="M10 10.5V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2v8" />
+            <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" />
+          </svg>
+          <span>손 가이드</span>
+        </button>
+
+        <button id="btn-sound" class="dock-btn active" type="button" aria-pressed="true" title="효과음 전환">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+          </svg>
+          <span>사운드</span>
+        </button>
+
+        <button id="btn-mirror" class="dock-btn active" type="button" aria-pressed="true" title="좌우 반전 전환">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 3H5a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2h3" />
+            <path d="M16 3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3" />
+            <line x1="12" y1="20" x2="12" y2="4" />
+          </svg>
+          <span>거울모드</span>
+        </button>
+
+        <button id="btn-demo-toggle" class="dock-btn" type="button" aria-pressed="false" title="웹캠 없이 시뮬레이션 테스트">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+          </svg>
+          <span>데모</span>
+        </button>
+
+        <div id="demo-controls" class="demo-controls" aria-label="시뮬레이션 제어">
+          <button id="btn-demo-finger" class="dock-btn" type="button">☝️ 손가락 펼치기 (+1)</button>
+          <button id="btn-demo-fist" class="dock-btn danger-soft" type="button">✊ 주먹 (초기화)</button>
+          <button id="btn-demo-lightning" class="dock-btn electric" type="button">⚡ 주먹 3초 번개</button>
+        </div>
+      </nav>
+    </footer>
+  </section>
+
+  <!-- Start / Loading / Error Overlay -->
+  <div id="center-overlay" class="center-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="onboarding-card">
+      <div class="hero-badge">✨ MediaPipe Hand Landmarker AR</div>
+      <h2 id="modal-title">손가락으로 밤하늘의<br />별 10개를 피워 보세요</h2>
+      <p>
+        실시간 모션 인식으로 손가락의 움직임을 감지합니다.<br />
+        별도의 앱 설치 없이 웹캠만으로 AR 별자리를 체험할 수 있습니다.
+      </p>
+
+      <div class="rule-grid">
+        <div class="rule-item">
+          <span class="rule-emoji" aria-hidden="true">🖐️</span>
+          <div class="rule-title">손가락 펼치기</div>
+          <div class="rule-desc">손가락을 하나 펼칠 때마다 손끝에서 별이 1개씩 생성됩니다. (총 10개)</div>
+        </div>
+        <div class="rule-item">
+          <span class="rule-emoji" aria-hidden="true">✊</span>
+          <div class="rule-title">주먹 쥐기</div>
+          <div class="rule-desc">주먹을 살짝 쥐면 화면의 모든 별이 별가루와 함께 사라집니다.</div>
+        </div>
+        <div class="rule-item">
+          <span class="rule-emoji" aria-hidden="true">⚡</span>
+          <div class="rule-title">주먹 3초 → 손바닥</div>
+          <div class="rule-desc">주먹을 3초 이상 쥐면 번개가 회전하고, 손바닥을 펴면 폭발합니다!</div>
+        </div>
+      </div>
+
+      <div class="cta-stack">
+        <button id="btn-start-ar" class="cta-main" type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M23 7l-7 5 7 5V7z" />
+            <rect x="1" y="5" width="15" height="14" rx="2" ry="2" />
+          </svg>
+          <span>AR 카메라 시작하기</span>
+        </button>
+        <button id="btn-start-demo" class="cta-secondary" type="button">
+          웹캠 없이 데모 모드로 먼저 체험하기
+        </button>
+      </div>
+
+      <div id="loading-row" class="loading-row" aria-live="polite">
+        <span class="spinner" aria-hidden="true"></span>
+        <span id="loading-text">AI 손 인식 모델을 불러오는 중...</span>
+      </div>
+
+      <div id="error-box" class="error-box" role="alert"></div>
+    </div>
+  </div>
+
+  <!-- Toast Stack -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script type="module">
+    import {
+      FilesetResolver,
+      HandLandmarker,
+    } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/vision_bundle.mjs";
+
+    // =========================================================================
+    // 1. Constants & Configuration
+    // =========================================================================
+    const MAX_STARS = 10;
+    const FINGER_NAMES = ["엄지", "검지", "중지", "약지", "소지"];
+    const FINGER_TIP_INDICES = [4, 8, 12, 16, 20];
+    const HAND_CONNECTIONS = [
+      [0, 1], [1, 2], [2, 3], [3, 4],
+      [0, 5], [5, 6], [6, 7], [7, 8],
+      [5, 9], [9, 10], [10, 11], [11, 12],
+      [9, 13], [13, 14], [14, 15], [15, 16],
+      [13, 17], [17, 18], [18, 19], [19, 20],
+      [0, 17],
+    ];
+
+    // 10 harmonious constellation target slots (normalized x, y across upper/mid AR sky)
+    const STAR_ANCHORS = [
+      { x: 0.14, y: 0.28, color: "#ffd97d", glow: "rgba(255, 217, 125, 0.85)", scale: 1.05 },
+      { x: 0.25, y: 0.20, color: "#7dd3fc", glow: "rgba(125, 211, 252, 0.85)", scale: 0.96 },
+      { x: 0.36, y: 0.30, color: "#fde68a", glow: "rgba(253, 230, 138, 0.85)", scale: 1.12 },
+      { x: 0.46, y: 0.19, color: "#c4b5fd", glow: "rgba(196, 181, 253, 0.85)", scale: 1.00 },
+      { x: 0.56, y: 0.26, color: "#ffd97d", glow: "rgba(255, 217, 125, 0.88)", scale: 1.16 },
+      { x: 0.67, y: 0.18, color: "#93c5fd", glow: "rgba(147, 197, 253, 0.85)", scale: 0.95 },
+      { x: 0.78, y: 0.28, color: "#fbcfe8", glow: "rgba(251, 207, 232, 0.85)", scale: 1.08 },
+      { x: 0.87, y: 0.21, color: "#a7f3d0", glow: "rgba(167, 243, 208, 0.85)", scale: 0.98 },
+      { x: 0.30, y: 0.43, color: "#fed7aa", glow: "rgba(254, 215, 170, 0.85)", scale: 1.02 },
+      { x: 0.70, y: 0.42, color: "#fff3b0", glow: "rgba(255, 243, 176, 0.92)", scale: 1.20 },
+    ];
+
+    // C-major pentatonic / shimmering frequencies for 10 stars
+    const STAR_NOTES = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66, 1318.51, 1567.98, 1760.0];
+
+    const FIST_HOLD_MS = 320;      // Brief intentional hold to prevent accidental reset
+    const LIGHTNING_CHARGE_MS = 3000; // 3 seconds fist hold to summon orbiting lightning
+    const EXPLOSION_STAR_SUPPRESS_MS = 750; // Suppress accidental star spawns right during palm explosion
+    const FINGER_DEBOUNCE_FRAMES = 3; // Consecutive frames required to confirm finger state flip
+    const FINGER_SPAWN_COOLDOWN_MS = 380; // Per-finger cooldown to prevent edge chatter
+
+    // =========================================================================
+    // 2. DOM Elements
+    // =========================================================================
+    const videoEl = document.getElementById("webcam");
+    const canvasEl = document.getElementById("ar-canvas");
+    const ctx = canvasEl.getContext("2d");
+
+    const statusDotEl = document.getElementById("status-dot");
+    const statusTextEl = document.getElementById("status-text");
+    const starCountEl = document.getElementById("star-count");
+    const starSlotsEl = document.getElementById("star-slots");
+    const gestureStateLabelEl = document.getElementById("gesture-state-label");
+    const fingerCountPillEl = document.getElementById("finger-count-pill");
+
+    const centerOverlayEl = document.getElementById("center-overlay");
+    const btnStartArEl = document.getElementById("btn-start-ar");
+    const btnStartDemoEl = document.getElementById("btn-start-demo");
+    const loadingRowEl = document.getElementById("loading-row");
+    const loadingTextEl = document.getElementById("loading-text");
+    const errorBoxEl = document.getElementById("error-box");
+
+    const btnCameraEl = document.getElementById("btn-camera");
+    const btnCameraLabelEl = document.getElementById("btn-camera-label");
+    const btnSkeletonEl = document.getElementById("btn-skeleton");
+    const btnSoundEl = document.getElementById("btn-sound");
+    const btnMirrorEl = document.getElementById("btn-mirror");
+    const btnDemoToggleEl = document.getElementById("btn-demo-toggle");
+    const demoControlsEl = document.getElementById("demo-controls");
+    const btnDemoFingerEl = document.getElementById("btn-demo-finger");
+    const btnDemoFistEl = document.getElementById("btn-demo-fist");
+    const btnDemoLightningEl = document.getElementById("btn-demo-lightning");
+    const toastContainerEl = document.getElementById("toast-container");
+
+    // =========================================================================
+    // 3. Application State
+    // =========================================================================
+    const state = {
+      handLandmarker: null,
+      stream: null,
+      cameraActive: false,
+      demoMode: false,
+      mirror: true,
+      showSkeleton: true,
+      soundEnabled: true,
+      isInitializing: false,
+
+      // AR Visual Entities
+      stars: [],            // Active stars (max 10)
+      vanishingStars: [],   // Stars flying into fist & exploding
+      particles: [],        // Sparkles, trails, bursts
+      ambientDust: [],      // Subtle cosmic background dust for demo/AR atmosphere
+      shockwaves: [],       // Expanding light rings on spawn/clear/explosion
+      explosionBolts: [],   // Radial branching lightning bolts from palm explosion
+      constellationFlash: 0, // Celebration flash when reaching 10/10
+      lightningFlash: 0,    // Screen flash on lightning explosion
+      screenShake: 0,       // Camera shake magnitude on lightning explosion
+
+      // Tracking & Gesture State
+      lastVideoTime: -1,
+      detectedHands: [],    // Latest processed hand frames for rendering
+      handTrackers: new Map(), // Persistent per-hand finger & lightning state
+      fistHoldStart: 0,
+      fistProgress: 0,      // 0..1 visual hold indicator for star clear
+      fistTriggered: false, // Prevents re-triggering star clear until hand opens again
+      explosionSuppressUntil: 0,
+      lastCrackleSoundAt: 0,
+      demoFingersRaised: 0,
+      demoLightning: {
+        phase: "idle",      // "idle" | "charging" | "charged"
+        startTime: 0,
+        progress: 0,
+        x: 0,
+        y: 0,
+      },
+
+      // Audio Context
+      audioCtx: null,
+    };
+
+    // =========================================================================
+    // 4. UI Helpers (Star Slots, Status, Toasts)
+    // =========================================================================
+    function buildStarSlots() {
+      const frag = document.createDocumentFragment();
+      for (let i = 0; i < MAX_STARS; i++) {
+        const slot = document.createElement("div");
+        slot.className = "star-slot";
+        slot.setAttribute("aria-label", `별 ${i + 1}`);
+        slot.innerHTML = `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>`;
+        frag.appendChild(slot);
+      }
+      starSlotsEl.appendChild(frag);
+    }
+
+    function updateStarCounterUI() {
+      const count = state.stars.length;
+      starCountEl.textContent = String(count);
+      const slots = starSlotsEl.children;
+      for (let i = 0; i < slots.length; i++) {
+        slots[i].classList.toggle("active", i < count);
+      }
+    }
+
+    function setStatus(mode, text) {
+      statusDotEl.className = "status-dot" + (mode ? ` ${mode}` : "");
+      statusTextEl.textContent = text;
+    }
+
+    function showToast(message, variant = "") {
+      const el = document.createElement("div");
+      el.className = `toast ${variant}`.trim();
+      el.textContent = message;
+      toastContainerEl.appendChild(el);
+
+      // Keep at most 2 toasts on screen
+      while (toastContainerEl.children.length > 2) {
+        toastContainerEl.firstChild.remove();
+      }
+
+      requestAnimationFrame(() => el.classList.add("show"));
+      setTimeout(() => {
+        el.classList.remove("show");
+        setTimeout(() => el.remove(), 300);
+      }, 2400);
+    }
+
+    function showModalError(message) {
+      errorBoxEl.textContent = message;
+      errorBoxEl.classList.add("visible");
+    }
+
+    function clearModalError() {
+      errorBoxEl.textContent = "";
+      errorBoxEl.classList.remove("visible");
+    }
+
+    // =========================================================================
+    // 5. Web Audio Synthesizer (Zero External Audio Files)
+    // =========================================================================
+    function ensureAudioContext() {
+      if (!state.soundEnabled) return null;
+      if (!state.audioCtx) {
+        const AudioContextCtor = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextCtor) return null;
+        state.audioCtx = new AudioContextCtor();
+      }
+      if (state.audioCtx.state === "suspended") {
+        state.audioCtx.resume().catch(() => {});
+      }
+      return state.audioCtx;
+    }
+
+    function playStarChime(starIndex) {
+      const ac = ensureAudioContext();
+      if (!ac) return;
+
+      const now = ac.currentTime;
+      const freq = STAR_NOTES[Math.min(starIndex, STAR_NOTES.length - 1)];
+
+      const osc1 = ac.createOscillator();
+      const osc2 = ac.createOscillator();
+      const gain = ac.createGain();
+
+      osc1.type = "sine";
+      osc2.type = "triangle";
+      osc1.frequency.setValueAtTime(freq, now);
+      osc2.frequency.setValueAtTime(freq * 2, now);
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.14, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.55);
+
+      osc1.connect(gain);
+      osc2.connect(gain);
+      gain.connect(ac.destination);
+
+      osc1.start(now);
+      osc2.start(now);
+      osc1.stop(now + 0.58);
+      osc2.stop(now + 0.58);
+    }
+
+    function playConstellationComplete() {
+      const ac = ensureAudioContext();
+      if (!ac) return;
+      const chord = [523.25, 659.25, 783.99, 1046.5, 1318.51];
+      chord.forEach((freq, idx) => {
+        const now = ac.currentTime + idx * 0.055;
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(0.11, now + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.95);
+        osc.connect(gain);
+        gain.connect(ac.destination);
+        osc.start(now);
+        osc.stop(now + 1.0);
+      });
+    }
+
+    function playFistClearSound() {
+      const ac = ensureAudioContext();
+      if (!ac) return;
+
+      const now = ac.currentTime;
+      const osc = ac.createOscillator();
+      const gain = ac.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(620, now);
+      osc.frequency.exponentialRampToValueAtTime(110, now + 0.36);
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.16, now + 0.04);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.42);
+
+      osc.connect(gain);
+      gain.connect(ac.destination);
+      osc.start(now);
+      osc.stop(now + 0.45);
+    }
+
+    function playLightningChargeReady() {
+      const ac = ensureAudioContext();
+      if (!ac) return;
+
+      const now = ac.currentTime;
+      const osc1 = ac.createOscillator();
+      const osc2 = ac.createOscillator();
+      const gain = ac.createGain();
+      osc1.type = "sawtooth";
+      osc2.type = "sine";
+
+      osc1.frequency.setValueAtTime(180, now);
+      osc1.frequency.exponentialRampToValueAtTime(880, now + 0.28);
+      osc2.frequency.setValueAtTime(360, now);
+      osc2.frequency.exponentialRampToValueAtTime(1320, now + 0.32);
+
+      const filter = ac.createBiquadFilter();
+      filter.type = "bandpass";
+      filter.frequency.setValueAtTime(900, now);
+      filter.Q.setValueAtTime(2.5, now);
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.15, now + 0.05);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.45);
+
+      osc1.connect(filter);
+      osc2.connect(filter);
+      filter.connect(gain);
+      gain.connect(ac.destination);
+
+      osc1.start(now);
+      osc2.start(now);
+      osc1.stop(now + 0.48);
+      osc2.stop(now + 0.48);
+    }
+
+    function playElectricCrackle() {
+      const ac = ensureAudioContext();
+      if (!ac) return;
+
+      const now = ac.currentTime;
+      const sampleCount = Math.floor(ac.sampleRate * 0.09);
+      const buffer = ac.createBuffer(1, sampleCount, ac.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < sampleCount; i++) {
+        const env = Math.pow(1 - i / sampleCount, 1.8);
+        data[i] = (Math.random() * 2 - 1) * env * (Math.random() > 0.65 ? 1 : 0.25);
+      }
+
+      const src = ac.createBufferSource();
+      src.buffer = buffer;
+
+      const bandpass = ac.createBiquadFilter();
+      bandpass.type = "bandpass";
+      bandpass.frequency.setValueAtTime(2400 + Math.random() * 1400, now);
+      bandpass.Q.setValueAtTime(3.2, now);
+
+      const gain = ac.createGain();
+      gain.gain.setValueAtTime(0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.09);
+
+      src.connect(bandpass);
+      bandpass.connect(gain);
+      gain.connect(ac.destination);
+      src.start(now);
+    }
+
+    function playLightningExplosion() {
+      const ac = ensureAudioContext();
+      if (!ac) return;
+
+      const now = ac.currentTime;
+
+      // 1) Deep sub-bass shockwave boom
+      const subOsc = ac.createOscillator();
+      const subGain = ac.createGain();
+      subOsc.type = "sine";
+      subOsc.frequency.setValueAtTime(115, now);
+      subOsc.frequency.exponentialRampToValueAtTime(26, now + 0.55);
+      subGain.gain.setValueAtTime(0.001, now);
+      subGain.gain.exponentialRampToValueAtTime(0.32, now + 0.02);
+      subGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.72);
+      subOsc.connect(subGain);
+      subGain.connect(ac.destination);
+      subOsc.start(now);
+      subOsc.stop(now + 0.75);
+
+      // 2) Thunderclap filtered noise burst
+      const duration = 0.85;
+      const sampleCount = Math.floor(ac.sampleRate * duration);
+      const noiseBuf = ac.createBuffer(1, sampleCount, ac.sampleRate);
+      const data = noiseBuf.getChannelData(0);
+      for (let i = 0; i < sampleCount; i++) {
+        const t = i / sampleCount;
+        const env = Math.pow(1 - t, 2.2);
+        data[i] = (Math.random() * 2 - 1) * env;
+      }
+
+      const noiseSrc = ac.createBufferSource();
+      noiseSrc.buffer = noiseBuf;
+
+      const lowpass = ac.createBiquadFilter();
+      lowpass.type = "lowpass";
+      lowpass.frequency.setValueAtTime(3200, now);
+      lowpass.frequency.exponentialRampToValueAtTime(160, now + duration);
+
+      const noiseGain = ac.createGain();
+      noiseGain.gain.setValueAtTime(0.28, now);
+      noiseGain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+      noiseSrc.connect(lowpass);
+      lowpass.connect(noiseGain);
+      noiseGain.connect(ac.destination);
+      noiseSrc.start(now);
+
+      // 3) High-voltage electric snap transient
+      const snapOsc = ac.createOscillator();
+      const snapGain = ac.createGain();
+      snapOsc.type = "sawtooth";
+      snapOsc.frequency.setValueAtTime(1800, now);
+      snapOsc.frequency.exponentialRampToValueAtTime(190, now + 0.16);
+      snapGain.gain.setValueAtTime(0.14, now);
+      snapGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
+      snapOsc.connect(snapGain);
+      snapGain.connect(ac.destination);
+      snapOsc.start(now);
+      snapOsc.stop(now + 0.2);
+    }
+
+    // =========================================================================
+    // 6. Canvas Sizing & Ambient Cosmic Particles
+    // =========================================================================
+    let viewportW = window.innerWidth;
+    let viewportH = window.innerHeight;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    function resizeCanvas() {
+      viewportW = window.innerWidth;
+      viewportH = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvasEl.width = Math.round(viewportW * dpr);
+      canvasEl.height = Math.round(viewportH * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      // Recalculate active star targets on resize
+      state.stars.forEach((star) => {
+        const anchor = STAR_ANCHORS[star.slotIndex];
+        star.targetX = anchor.x * viewportW;
+        star.targetY = anchor.y * viewportH;
+      });
+    }
+
+    function initAmbientDust() {
+      state.ambientDust = Array.from({ length: 48 }, () => ({
+        x: Math.random() * viewportW,
+        y: Math.random() * viewportH,
+        r: Math.random() * 1.6 + 0.4,
+        alpha: Math.random() * 0.45 + 0.1,
+        speedY: -(Math.random() * 0.18 + 0.04),
+        twinklePhase: Math.random() * Math.PI * 2,
+      }));
+    }
+
+    // Map normalized video landmark (0..1) into cover-fitted canvas screen coordinates
+    function getVideoCoverMetrics() {
+      const vw = videoEl.videoWidth || 1280;
+      const vh = videoEl.videoHeight || 720;
+      const videoAspect = vw / vh;
+      const stageAspect = viewportW / viewportH;
+
+      let drawW, drawH, offsetX, offsetY;
+      if (stageAspect > videoAspect) {
+        drawW = viewportW;
+        drawH = viewportW / videoAspect;
+        offsetX = 0;
+        offsetY = (viewportH - drawH) / 2;
+      } else {
+        drawH = viewportH;
+        drawW = viewportH * videoAspect;
+        offsetX = (viewportW - drawW) / 2;
+        offsetY = 0;
+      }
+      return { vw, vh, drawW, drawH, offsetX, offsetY };
+    }
+
+    function landmarkToCanvas(lm, metrics) {
+      const normX = state.mirror ? 1 - lm.x : lm.x;
+      return {
+        x: metrics.offsetX + normX * metrics.drawW,
+        y: metrics.offsetY + lm.y * metrics.drawH,
+      };
+    }
+
+    // =========================================================================
+    // 7. Hand Geometry & Accurate Finger Extension / Fist Detection
+    // =========================================================================
+    function dist3D(a, b) {
+      const dx = a.x - b.x;
+      const dy = a.y - b.y;
+      const dz = (a.z || 0) - (b.z || 0);
+      return Math.hypot(dx, dy, dz);
+    }
+
+    function jointAngleDeg(a, b, c) {
+      const v1x = a.x - b.x;
+      const v1y = a.y - b.y;
+      const v1z = (a.z || 0) - (b.z || 0);
+      const v2x = c.x - b.x;
+      const v2y = c.y - b.y;
+      const v2z = (c.z || 0) - (b.z || 0);
+      const dot = v1x * v2x + v1y * v2y + v1z * v2z;
+      const mag1 = Math.hypot(v1x, v1y, v1z);
+      const mag2 = Math.hypot(v2x, v2y, v2z);
+      if (mag1 < 1e-6 || mag2 < 1e-6) return 0;
+      const cos = Math.max(-1, Math.min(1, dot / (mag1 * mag2)));
+      return (Math.acos(cos) * 180) / Math.PI;
+    }
+
+    function evaluateHandFingers(landmarks, worldLandmarks, prevConfirmed = null) {
+      // Prefer 3D worldLandmarks for rotation-invariant accuracy; fall back to 2D+Z landmarks
+      const pts = worldLandmarks && worldLandmarks.length === 21 ? worldLandmarks : landmarks;
+      const wrist = pts[0];
+
+      // 1) Thumb (indices 1:CMC, 2:MCP, 3:IP, 4:TIP; reference 5:Index MCP, 17:Pinky MCP)
+      const thumbAngle = jointAngleDeg(pts[2], pts[3], pts[4]);
+      const thumbMcpAngle = jointAngleDeg(pts[1], pts[2], pts[3]);
+      const dPinkyToTip = dist3D(pts[17], pts[4]);
+      const dPinkyToIp = dist3D(pts[17], pts[3]);
+      const dIndexToTip = dist3D(pts[5], pts[4]);
+      const dIndexToIp = dist3D(pts[5], pts[3]);
+
+      const thumbWasOpen = prevConfirmed ? prevConfirmed[0] : false;
+      const thumbOpenStrict =
+        dPinkyToTip > dPinkyToIp * 1.10 &&
+        dIndexToTip > dIndexToIp * 1.03 &&
+        thumbAngle > 140 &&
+        thumbMcpAngle > 132;
+      const thumbKeepOpen =
+        dPinkyToTip > dPinkyToIp * 1.03 &&
+        thumbAngle > 125;
+      const thumbExtended = thumbWasOpen ? thumbKeepOpen : thumbOpenStrict;
+
+      // 2) Index, Middle, Ring, Pinky with hysteresis deadband
+      const fingerJointSets = [
+        [5, 6, 7, 8],
+        [9, 10, 11, 12],
+        [13, 14, 15, 16],
+        [17, 18, 19, 20],
+      ];
+
+      const otherExtended = fingerJointSets.map(([mcp, pip, dip, tip], idx) => {
+        const dWristTip = dist3D(wrist, pts[tip]);
+        const dWristPip = dist3D(wrist, pts[pip]);
+        const dWristMcp = dist3D(wrist, pts[mcp]);
+        const pipAngle = jointAngleDeg(pts[mcp], pts[pip], pts[dip]);
+        const dipAngle = jointAngleDeg(pts[pip], pts[dip], pts[tip]);
+        const wasOpen = prevConfirmed ? prevConfirmed[idx + 1] : false;
+
+        if (wasOpen) {
+          // Stay extended until clearly curled (hysteresis prevents chattering)
+          return dWristTip > dWristPip * 1.04 && pipAngle > 122;
+        }
+        return (
+          dWristTip > dWristPip * 1.12 &&
+          dWristTip > dWristMcp * 1.32 &&
+          pipAngle > 138 &&
+          dipAngle > 135
+        );
+      });
+
+      const extended = [thumbExtended, ...otherExtended];
+      const extendedCount = extended.filter(Boolean).length;
+
+      // Tight fist verification: 0 fingers extended AND fingertips curled near palm center
+      const palmCenter = {
+        x: (pts[0].x + pts[5].x + pts[9].x + pts[13].x + pts[17].x) / 5,
+        y: (pts[0].y + pts[5].y + pts[9].y + pts[13].y + pts[17].y) / 5,
+        z: ((pts[0].z || 0) + (pts[5].z || 0) + (pts[9].z || 0) + (pts[13].z || 0) + (pts[17].z || 0)) / 5,
+      };
+      const palmRefSize = Math.max(dist3D(pts[0], pts[9]), 1e-4);
+      const curledFour = [8, 12, 16, 20].every(
+        (tipIdx) => dist3D(pts[tipIdx], palmCenter) < palmRefSize * 1.08
+      );
+      const isFist = extendedCount === 0 && curledFour;
+
+      return { extended, extendedCount, isFist };
+    }
+
+    // =========================================================================
+    // 8. Star Lifecycle (Spawn on Finger Open, Vanish All on Fist)
+    // =========================================================================
+    function createBurstParticles(x, y, color, count = 18, speedScale = 1) {
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.45;
+        const speed = (1.6 + Math.random() * 3.8) * speedScale;
+        state.particles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          size: 1.4 + Math.random() * 2.8,
+          alpha: 1,
+          decay: 0.018 + Math.random() * 0.02,
+          color,
+        });
+      }
+    }
+
+    function spawnStar(originX, originY, fingerName = "") {
+      if (state.stars.length >= MAX_STARS) return false;
+
+      // Find the first unused slot index (0..9)
+      const usedSlots = new Set(state.stars.map((s) => s.slotIndex));
+      let slotIndex = 0;
+      while (usedSlots.has(slotIndex) && slotIndex < MAX_STARS) {
+        slotIndex++;
+      }
+      if (slotIndex >= MAX_STARS) return false;
+
+      const anchor = STAR_ANCHORS[slotIndex];
+      const targetX = anchor.x * viewportW;
+      const targetY = anchor.y * viewportH;
+
+      const star = {
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        slotIndex,
+        x: originX,
+        y: originY,
+        targetX,
+        targetY,
+        color: anchor.color,
+        glow: anchor.glow,
+        baseRadius: (16 + (slotIndex % 3) * 2.5) * anchor.scale,
+        scale: 0.15,
+        rotation: Math.random() * Math.PI * 2,
+        rotSpeed: (Math.random() > 0.5 ? 1 : -1) * (0.008 + Math.random() * 0.008),
+        floatPhase: Math.random() * Math.PI * 2,
+        twinklePhase: Math.random() * Math.PI * 2,
+        bornAt: performance.now(),
+        trail: [],
+      };
+
+      state.stars.push(star);
+      state.shockwaves.push({
+        x: originX,
+        y: originY,
+        radius: 6,
+        maxRadius: 68,
+        alpha: 0.9,
+        color: anchor.color,
+      });
+
+      createBurstParticles(originX, originY, anchor.color, 20, 1.0);
+      playStarChime(state.stars.length - 1);
+      updateStarCounterUI();
+
+      if (state.stars.length === MAX_STARS) {
+        state.constellationFlash = 1;
+        playConstellationComplete();
+        gestureStateLabelEl.textContent = "✨ 별 10개 완성! 주먹을 쥐면 모두 사라집니다";
+        showToast("✨ 10개의 별자리가 모두 완성되었습니다!", "gold");
+      } else if (fingerName) {
+        gestureStateLabelEl.textContent = `${fingerName} 펼침 감지 · 별 ${state.stars.length}번 생성!`;
+      }
+
+      return true;
+    }
+
+    function clearAllStars(collapseX = viewportW / 2, collapseY = viewportH * 0.62) {
+      if (state.stars.length === 0) return;
+
+      const now = performance.now();
+      state.stars.forEach((star, idx) => {
+        state.vanishingStars.push({
+          ...star,
+          startX: star.x,
+          startY: star.y,
+          collapseX,
+          collapseY,
+          startTime: now + idx * 18,
+          duration: 340,
+        });
+      });
+
+      state.stars = [];
+      state.demoFingersRaised = 0;
+      state.shockwaves.push({
+        x: collapseX,
+        y: collapseY,
+        radius: 10,
+        maxRadius: 150,
+        alpha: 0.95,
+        color: "#fda4af",
+      });
+
+      createBurstParticles(collapseX, collapseY, "#ffd97d", 28, 1.5);
+      createBurstParticles(collapseX, collapseY, "#fda4af", 20, 1.25);
+      playFistClearSound();
+      updateStarCounterUI();
+      showToast("✊ 주먹 제스처 감지 — 모든 별이 사라졌습니다", "rose");
+      gestureStateLabelEl.textContent = "주먹으로 초기화됨 · 계속 3초 쥐면 번개가 충전됩니다!";
+    }
+
+    // =========================================================================
+    // 8.5 Procedural Lightning Generator & Palm Explosion
+    // =========================================================================
+    function buildLightningBolt(x1, y1, x2, y2, displace = 32, depth = 4) {
+      let segments = [{ x: x1, y: y1 }, { x: x2, y: y2 }];
+      let currentDisplace = displace;
+      for (let d = 0; d < depth; d++) {
+        const next = [segments[0]];
+        for (let i = 0; i < segments.length - 1; i++) {
+          const a = segments[i];
+          const b = segments[i + 1];
+          const midX = (a.x + b.x) * 0.5;
+          const midY = (a.y + b.y) * 0.5;
+          const dx = b.x - a.x;
+          const dy = b.y - a.y;
+          const len = Math.hypot(dx, dy) || 1;
+          // Displace perpendicular to segment
+          const nx = -dy / len;
+          const ny = dx / len;
+          const offset = (Math.random() - 0.5) * 2 * currentDisplace;
+          next.push({ x: midX + nx * offset, y: midY + ny * offset });
+          next.push(b);
+        }
+        segments = next;
+        currentDisplace *= 0.54;
+      }
+      return segments;
+    }
+
+    function strokeLightningPath(points, coreWidth, glowColor, alpha = 1) {
+      if (!points || points.length < 2) return;
+      ctx.save();
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+
+      // Outer electric glow stroke
+      ctx.globalAlpha = Math.max(0, alpha * 0.72);
+      ctx.strokeStyle = glowColor;
+      ctx.shadowColor = glowColor;
+      ctx.shadowBlur = 18;
+      ctx.lineWidth = coreWidth * 2.8;
+      ctx.beginPath();
+      ctx.moveTo(points[0].x, points[0].y);
+      for (let i = 1; i < points.length; i++) {
+        ctx.lineTo(points[i].x, points[i].y);
+      }
+      ctx.stroke();
+
+      // Inner white-hot plasma core
+      ctx.shadowBlur = 6;
+      ctx.shadowColor = "#ffffff";
+      ctx.globalAlpha = Math.max(0, alpha);
+      ctx.strokeStyle = "#f0f9ff";
+      ctx.lineWidth = coreWidth;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function triggerLightningExplosion(cx, cy) {
+      const now = performance.now();
+      state.lightningFlash = 1.0;
+      state.screenShake = 22;
+      state.explosionSuppressUntil = now + EXPLOSION_STAR_SUPPRESS_MS;
+
+      const maxReach = Math.max(viewportW, viewportH) * 0.62;
+      const boltCount = 14;
+
+      for (let i = 0; i < boltCount; i++) {
+        const angle = (Math.PI * 2 * i) / boltCount + (Math.random() - 0.5) * 0.28;
+        const length = maxReach * (0.52 + Math.random() * 0.55);
+        const endX = cx + Math.cos(angle) * length;
+        const endY = cy + Math.sin(angle) * length;
+        const mainPts = buildLightningBolt(cx, cy, endX, endY, 44, 4);
+        const boltColor = i % 3 === 0 ? "#818cf8" : "#38bdf8";
+
+        state.explosionBolts.push({
+          points: mainPts,
+          width: 2.4 + Math.random() * 1.8,
+          color: boltColor,
+          bornAt: now,
+          lifeMs: 420 + Math.random() * 220,
+        });
+
+        // Secondary forked branch off midpoint
+        const forkIdx = Math.floor(mainPts.length * (0.35 + Math.random() * 0.3));
+        const forkStart = mainPts[forkIdx];
+        if (forkStart) {
+          const forkAngle = angle + (Math.random() > 0.5 ? 1 : -1) * (0.35 + Math.random() * 0.45);
+          const forkLen = length * (0.32 + Math.random() * 0.25);
+          const forkPts = buildLightningBolt(
+            forkStart.x,
+            forkStart.y,
+            forkStart.x + Math.cos(forkAngle) * forkLen,
+            forkStart.y + Math.sin(forkAngle) * forkLen,
+            24,
+            3
+          );
+          state.explosionBolts.push({
+            points: forkPts,
+            width: 1.5,
+            color: "#7dd3fc",
+            bornAt: now + 20,
+            lifeMs: 360 + Math.random() * 160,
+          });
+        }
+      }
+
+      // Multi-layered EMP shockwave rings
+      state.shockwaves.push(
+        { x: cx, y: cy, radius: 14, maxRadius: maxReach * 0.65, alpha: 1.0, color: "#ffffff" },
+        { x: cx, y: cy, radius: 22, maxRadius: maxReach * 0.95, alpha: 0.92, color: "#38bdf8" },
+        { x: cx, y: cy, radius: 8, maxRadius: maxReach * 1.25, alpha: 0.85, color: "#818cf8" }
+      );
+
+      // High-velocity electric plasma sparks
+      createBurstParticles(cx, cy, "#ffffff", 34, 3.2);
+      createBurstParticles(cx, cy, "#38bdf8", 38, 2.7);
+      createBurstParticles(cx, cy, "#a5b4fc", 28, 2.2);
+
+      playLightningExplosion();
+      showToast("💥 손바닥 개방! 번개 대폭발!!", "electric");
+      gestureStateLabelEl.textContent = "💥 번개 폭발 발동! 다시 손가락을 펼쳐 별을 만들어 보세요";
+    }
+
+    // =========================================================================
+    // 9. Debounced Multi-Hand Gesture Processor
+    // =========================================================================
+    function processHandDetections(result, nowMs) {
+      const metrics = getVideoCoverMetrics();
+      const landmarksList = result?.landmarks || [];
+      const worldList = result?.worldLandmarks || [];
+      const handednessList = result?.handednesses || [];
+
+      const activeKeys = new Set();
+      const processedHands = [];
+      let totalConfirmedExtended = 0;
+      let allVisibleHandsAreFist = landmarksList.length > 0;
+
+      for (let i = 0; i < landmarksList.length; i++) {
+        const landmarks = landmarksList[i];
+        const worldLandmarks = worldList[i];
+        const rawHandName = handednessList[i]?.[0]?.categoryName || `Hand${i}`;
+        // Ensure unique key even if two hands temporarily report same label
+        const trackerKey = activeKeys.has(rawHandName) ? `${rawHandName}_${i}` : rawHandName;
+        activeKeys.add(trackerKey);
+
+        let tracker = state.handTrackers.get(trackerKey);
+        const isNewHand = !tracker;
+        if (!tracker) {
+          tracker = {
+            confirmed: [false, false, false, false, false],
+            pending: [false, false, false, false, false],
+            pendingFrames: [0, 0, 0, 0, 0],
+            lastFingerSpawn: [0, 0, 0, 0, 0],
+            fistSince: 0,
+            lightningProgress: 0,
+            lightningCharged: false,
+            lastSeen: nowMs,
+          };
+          state.handTrackers.set(trackerKey, tracker);
+        }
+        tracker.lastSeen = nowMs;
+
+        const evalResult = evaluateHandFingers(landmarks, worldLandmarks, tracker.confirmed);
+        const canvasPoints = landmarks.map((lm) => landmarkToCanvas(lm, metrics));
+
+        // Palm center & approximate hand radius on canvas
+        const palmCanvas = {
+          x: (canvasPoints[0].x + canvasPoints[5].x + canvasPoints[9].x + canvasPoints[13].x + canvasPoints[17].x) / 5,
+          y: (canvasPoints[0].y + canvasPoints[5].y + canvasPoints[9].y + canvasPoints[13].y + canvasPoints[17].y) / 5,
+        };
+        const handRadius = Math.max(
+          48,
+          Math.hypot(canvasPoints[0].x - canvasPoints[9].x, canvasPoints[0].y - canvasPoints[9].y) * 1.15
+        );
+
+        // Debounce each of the 5 fingers independently
+        const newlyOpenedFingers = [];
+        for (let f = 0; f < 5; f++) {
+          const rawOpen = evalResult.extended[f];
+          if (rawOpen === tracker.confirmed[f]) {
+            tracker.pending[f] = rawOpen;
+            tracker.pendingFrames[f] = 0;
+          } else {
+            if (tracker.pending[f] === rawOpen) {
+              tracker.pendingFrames[f] += 1;
+            } else {
+              tracker.pending[f] = rawOpen;
+              tracker.pendingFrames[f] = 1;
+            }
+
+            // Confirm state change after FINGER_DEBOUNCE_FRAMES (or faster on clean new hand entry)
+            const needed = isNewHand ? 2 : FINGER_DEBOUNCE_FRAMES;
+            if (tracker.pendingFrames[f] >= needed) {
+              const wasOpen = tracker.confirmed[f];
+              tracker.confirmed[f] = rawOpen;
+              tracker.pendingFrames[f] = 0;
+
+              if (!wasOpen && rawOpen) {
+                newlyOpenedFingers.push(f);
+              }
+            }
+          }
+        }
+
+        const confirmedCount = tracker.confirmed.filter(Boolean).length;
+        totalConfirmedExtended += confirmedCount;
+
+        // Per-hand 3s Fist Lightning Charge -> Palm Open Explosion state machine
+        let explodedThisFrame = false;
+        if (evalResult.isFist && confirmedCount === 0) {
+          if (tracker.fistSince === 0) {
+            tracker.fistSince = nowMs;
+          }
+          const fistElapsed = nowMs - tracker.fistSince;
+          tracker.lightningProgress = Math.min(1, fistElapsed / LIGHTNING_CHARGE_MS);
+
+          if (fistElapsed >= LIGHTNING_CHARGE_MS && !tracker.lightningCharged) {
+            tracker.lightningCharged = true;
+            playLightningChargeReady();
+            state.shockwaves.push({
+              x: palmCanvas.x,
+              y: palmCanvas.y,
+              radius: 14,
+              maxRadius: handRadius * 2.1,
+              alpha: 0.95,
+              color: "#38bdf8",
+            });
+            createBurstParticles(palmCanvas.x, palmCanvas.y, "#7dd3fc", 24, 1.5);
+            showToast("⚡ 번개 완충! 손바닥을 펴서 폭발시키세요!", "electric");
+          }
+        } else if (tracker.lightningCharged) {
+          // Charged hand opened palm (4~5 fingers extended) -> EXPLODE!
+          if (confirmedCount >= 4) {
+            triggerLightningExplosion(palmCanvas.x, palmCanvas.y);
+            tracker.lightningCharged = false;
+            tracker.fistSince = 0;
+            tracker.lightningProgress = 0;
+            explodedThisFrame = true;
+          }
+          // While transitioning from fist -> open palm (1..3 fingers), keep charge armed
+        } else {
+          tracker.fistSince = 0;
+          tracker.lightningProgress = 0;
+        }
+
+        // Spawn stars on rising-edge finger openings (suppressed when lightning is armed or just exploded)
+        if (
+          newlyOpenedFingers.length > 0 &&
+          !tracker.lightningCharged &&
+          !explodedThisFrame &&
+          nowMs >= state.explosionSuppressUntil
+        ) {
+          for (const f of newlyOpenedFingers) {
+            const tipPt = canvasPoints[FINGER_TIP_INDICES[f]];
+            if (
+              state.stars.length < MAX_STARS &&
+              nowMs - tracker.lastFingerSpawn[f] >= FINGER_SPAWN_COOLDOWN_MS
+            ) {
+              spawnStar(tipPt.x, tipPt.y, FINGER_NAMES[f]);
+              tracker.lastFingerSpawn[f] = nowMs;
+            }
+          }
+        }
+
+        if (!evalResult.isFist || confirmedCount > 0) {
+          allVisibleHandsAreFist = false;
+        }
+
+        processedHands.push({
+          key: trackerKey,
+          points: canvasPoints,
+          confirmedFingers: [...tracker.confirmed],
+          isFist: evalResult.isFist,
+          palmCanvas,
+          handRadius,
+          lightningProgress: tracker.lightningProgress,
+          lightningCharged: tracker.lightningCharged,
+        });
+      }
+
+      // Prune stale hand trackers when hands leave frame for > 600ms
+      for (const [key, tracker] of state.handTrackers.entries()) {
+        if (!activeKeys.has(key) && nowMs - tracker.lastSeen > 600) {
+          state.handTrackers.delete(key);
+        }
+      }
+
+      state.detectedHands = processedHands;
+      fingerCountPillEl.textContent = `펼친 손가락 ${totalConfirmedExtended}개`;
+
+      // Fist Hold (Star Clear) & Lightning HUD Status Logic
+      const anyLightningCharged = processedHands.some((h) => h.lightningCharged);
+      const maxLightningProgress = processedHands.reduce(
+        (max, h) => Math.max(max, h.lightningProgress || 0),
+        0
+      );
+
+      if (allVisibleHandsAreFist && processedHands.length > 0) {
+        if (state.stars.length > 0 && !state.fistTriggered) {
+          if (state.fistHoldStart === 0) {
+            state.fistHoldStart = nowMs;
+          }
+          const elapsed = nowMs - state.fistHoldStart;
+          state.fistProgress = Math.min(1, elapsed / FIST_HOLD_MS);
+          setStatus("fist", "주먹 감지 중...");
+          gestureStateLabelEl.textContent = "주먹 유지 중 — 별이 곧 사라집니다";
+
+          if (elapsed >= FIST_HOLD_MS) {
+            const centerHand = processedHands[0].palmCanvas;
+            clearAllStars(centerHand.x, centerHand.y);
+            state.fistTriggered = true;
+            state.fistProgress = 0;
+            state.fistHoldStart = 0;
+          }
+        } else if (anyLightningCharged) {
+          state.fistProgress = 0;
+          setStatus("lightning", "⚡ 번개 회전 중!");
+          gestureStateLabelEl.textContent = "⚡ 번개 완충! 손바닥을 활짝 펴면 폭발합니다!";
+        } else if (maxLightningProgress >= 0.12) {
+          state.fistProgress = 0;
+          const secs = (maxLightningProgress * (LIGHTNING_CHARGE_MS / 1000)).toFixed(1);
+          setStatus("lightning", `⚡ 번개 충전 중 ${secs}s`);
+          gestureStateLabelEl.textContent = `⚡ 주먹 유지 중 (${secs}초 / 3.0초) — 번개 에너지 응축`;
+        } else {
+          state.fistProgress = 0;
+          setStatus("fist", "주먹 인식됨");
+          if (state.stars.length === 0) {
+            gestureStateLabelEl.textContent = "주먹을 3초 유지하면 번개가 충전됩니다";
+          }
+        }
+      } else {
+        state.fistHoldStart = 0;
+        state.fistProgress = 0;
+        if (totalConfirmedExtended > 0) {
+          state.fistTriggered = false;
+        }
+        if (anyLightningCharged) {
+          setStatus("lightning", "⚡ 번개 대기 중!");
+          gestureStateLabelEl.textContent = "⚡ 손바닥을 활짝 펴면 번개가 폭발합니다!";
+        } else if (processedHands.length > 0) {
+          setStatus("tracking", `손 ${processedHands.length}개 추적 중`);
+          if (state.stars.length >= MAX_STARS) {
+            gestureStateLabelEl.textContent = "별 10개 완성! 주먹을 쥐면 모두 사라집니다";
+          } else {
+            gestureStateLabelEl.textContent = "손가락을 하나 더 펼치면 별이 생깁니다";
+          }
+        } else if (state.cameraActive) {
+          setStatus("ready", "카메라 활성 · 손 대기 중");
+          gestureStateLabelEl.textContent = "손을 카메라 화면 안에 보여 주세요";
+        }
+      }
+    }
+
+    // =========================================================================
+    // 10. High-FPS AR Canvas Renderer
+    // =========================================================================
+    function drawStarShape(context, x, y, outerR, innerR, points = 5, rotation = 0) {
+      context.save();
+      context.translate(x, y);
+      context.rotate(rotation);
+      context.beginPath();
+      const step = Math.PI / points;
+      for (let i = 0; i < points * 2; i++) {
+        const r = i % 2 === 0 ? outerR : innerR;
+        const angle = i * step - Math.PI / 2;
+        const px = Math.cos(angle) * r;
+        const py = Math.sin(angle) * r;
+        if (i === 0) context.moveTo(px, py);
+        else context.lineTo(px, py);
+      }
+      context.closePath();
+      context.restore();
+    }
+
+    function drawGlowingStar(star, timeSec, opacityOverride = 1) {
+      const floatY = Math.sin(timeSec * 1.9 + star.floatPhase) * 6.5;
+      const floatX = Math.cos(timeSec * 1.2 + star.floatPhase) * 3.5;
+      const twinkle = 0.88 + Math.sin(timeSec * 4.2 + star.twinklePhase) * 0.14;
+
+      const drawX = star.x + floatX;
+      const drawY = star.y + floatY;
+      const r = star.baseRadius * star.scale * twinkle;
+
+      // Motion Trail while flying from fingertip to sky slot
+      if (star.trail && star.trail.length > 1) {
+        ctx.save();
+        for (let i = 0; i < star.trail.length; i++) {
+          const pt = star.trail[i];
+          const ratio = (i + 1) / star.trail.length;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, Math.max(1.2, r * 0.28 * ratio), 0, Math.PI * 2);
+          ctx.fillStyle = star.color;
+          ctx.globalAlpha = ratio * 0.34 * opacityOverride;
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // Outer radial aura
+      ctx.save();
+      ctx.globalAlpha = opacityOverride;
+      const aura = ctx.createRadialGradient(drawX, drawY, 0, drawX, drawY, r * 2.8);
+      aura.addColorStop(0, star.glow);
+      aura.addColorStop(0.4, star.glow.replace(/[\d.]+\)$/, "0.22)"));
+      aura.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = aura;
+      ctx.beginPath();
+      ctx.arc(drawX, drawY, r * 2.8, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 4-point sparkle flare cross
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.65)";
+      ctx.lineWidth = 1.4;
+      const flareLen = r * 1.9 * twinkle;
+      ctx.beginPath();
+      ctx.moveTo(drawX - flareLen, drawY);
+      ctx.lineTo(drawX + flareLen, drawY);
+      ctx.moveTo(drawX, drawY - flareLen);
+      ctx.lineTo(drawX, drawY + flareLen);
+      ctx.stroke();
+
+      // Core 5-pointed star body
+      ctx.shadowColor = star.color;
+      ctx.shadowBlur = 18;
+      drawStarShape(ctx, drawX, drawY, r, r * 0.44, 5, star.rotation);
+      const fillGrad = ctx.createRadialGradient(drawX, drawY, 0, drawX, drawY, r);
+      fillGrad.addColorStop(0, "#ffffff");
+      fillGrad.addColorStop(0.55, star.color);
+      fillGrad.addColorStop(1, star.color);
+      ctx.fillStyle = fillGrad;
+      ctx.fill();
+
+      // Crisp inner highlight
+      ctx.shadowBlur = 0;
+      ctx.beginPath();
+      ctx.arc(drawX, drawY, r * 0.24, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(255, 255, 255, 0.92)";
+      ctx.fill();
+      ctx.restore();
+
+      return { drawX, drawY };
+    }
+
+    function drawBackgroundLayer(timeSec) {
+      if (state.cameraActive && videoEl.readyState >= 2) {
+        const m = getVideoCoverMetrics();
+        ctx.save();
+        if (state.mirror) {
+          ctx.translate(viewportW, 0);
+          ctx.scale(-1, 1);
+          ctx.drawImage(videoEl, viewportW - (m.offsetX + m.drawW), m.offsetY, m.drawW, m.drawH);
+        } else {
+          ctx.drawImage(videoEl, m.offsetX, m.offsetY, m.drawW, m.drawH);
+        }
+        ctx.restore();
+
+        // Subtle atmospheric night-sky tint so glowing AR stars pop cleanly
+        ctx.fillStyle = "rgba(7, 10, 22, 0.18)";
+        ctx.fillRect(0, 0, viewportW, viewportH);
+      } else {
+        // Rich midnight aurora backdrop for idle / demo mode
+        const grad = ctx.createLinearGradient(0, 0, viewportW, viewportH);
+        grad.addColorStop(0, "#0b1126");
+        grad.addColorStop(0.5, "#070a17");
+        grad.addColorStop(1, "#110d24");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, viewportW, viewportH);
+
+        // Soft animated aurora glow
+        const orbX = viewportW * (0.5 + Math.sin(timeSec * 0.25) * 0.16);
+        const orbY = viewportH * 0.34;
+        const aurora = ctx.createRadialGradient(orbX, orbY, 20, orbX, orbY, viewportW * 0.55);
+        aurora.addColorStop(0, "rgba(99, 102, 241, 0.16)");
+        aurora.addColorStop(0.5, "rgba(56, 189, 248, 0.08)");
+        aurora.addColorStop(1, "rgba(0, 0, 0, 0)");
+        ctx.fillStyle = aurora;
+        ctx.fillRect(0, 0, viewportW, viewportH);
+      }
+
+      // Subtle floating cosmic dust
+      ctx.save();
+      for (const dust of state.ambientDust) {
+        dust.y += dust.speedY;
+        if (dust.y < -4) {
+          dust.y = viewportH + 4;
+          dust.x = Math.random() * viewportW;
+        }
+        const a = dust.alpha * (0.6 + 0.4 * Math.sin(timeSec * 2 + dust.twinklePhase));
+        ctx.fillStyle = `rgba(226, 232, 240, ${a.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(dust.x, dust.y, dust.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function drawHandHologram(timeSec) {
+      if (!state.showSkeleton || state.detectedHands.length === 0) return;
+
+      for (const hand of state.detectedHands) {
+        const pts = hand.points;
+
+        // Connecting bones
+        ctx.save();
+        ctx.strokeStyle = hand.isFist
+          ? "rgba(253, 164, 175, 0.62)"
+          : "rgba(125, 211, 252, 0.48)";
+        ctx.lineWidth = 2;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        for (const [a, b] of HAND_CONNECTIONS) {
+          ctx.moveTo(pts[a].x, pts[a].y);
+          ctx.lineTo(pts[b].x, pts[b].y);
+        }
+        ctx.stroke();
+
+        // Joint nodes
+        for (let i = 0; i < pts.length; i++) {
+          const isTip = FINGER_TIP_INDICES.includes(i);
+          ctx.beginPath();
+          ctx.arc(pts[i].x, pts[i].y, isTip ? 4.5 : 2.6, 0, Math.PI * 2);
+          ctx.fillStyle = isTip
+            ? "rgba(255, 255, 255, 0.9)"
+            : "rgba(186, 230, 253, 0.55)";
+          ctx.fill();
+        }
+
+        // Glowing halo on extended fingertips
+        for (let f = 0; f < 5; f++) {
+          if (hand.confirmedFingers[f]) {
+            const tip = pts[FINGER_TIP_INDICES[f]];
+            const pulse = 10 + Math.sin(timeSec * 6 + f) * 2.5;
+            ctx.beginPath();
+            ctx.arc(tip.x, tip.y, pulse, 0, Math.PI * 2);
+            ctx.strokeStyle = "rgba(255, 217, 125, 0.85)";
+            ctx.lineWidth = 2;
+            ctx.stroke();
+          }
+        }
+
+        // Fist progress ring around palm
+        if (hand.isFist && state.fistProgress > 0) {
+          const { x, y } = hand.palmCanvas;
+          ctx.beginPath();
+          ctx.arc(x, y, 36, 0, Math.PI * 2);
+          ctx.strokeStyle = "rgba(253, 164, 175, 0.25)";
+          ctx.lineWidth = 4;
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(
+            x,
+            y,
+            36,
+            -Math.PI / 2,
+            -Math.PI / 2 + Math.PI * 2 * state.fistProgress
+          );
+          ctx.strokeStyle = "#fda4af";
+          ctx.lineWidth = 4.5;
+          ctx.lineCap = "round";
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+    }
+
+    function updateAndDrawAREffects(nowMs, timeSec) {
+      // 1) Update active star positions (smooth spring-like arrival)
+      const renderedPositions = [];
+      for (const star of state.stars) {
+        const dx = star.targetX - star.x;
+        const dy = star.targetY - star.y;
+        const dist = Math.hypot(dx, dy);
+
+        star.x += dx * 0.085;
+        star.y += dy * 0.085;
+        star.scale += (1 - star.scale) * 0.12;
+        star.rotation += star.rotSpeed;
+
+        if (dist > 6) {
+          star.trail.push({ x: star.x, y: star.y });
+          if (star.trail.length > 14) star.trail.shift();
+        } else if (star.trail.length > 0) {
+          star.trail.shift();
+        }
+
+        const floatY = Math.sin(timeSec * 1.9 + star.floatPhase) * 6.5;
+        const floatX = Math.cos(timeSec * 1.2 + star.floatPhase) * 3.5;
+        renderedPositions.push({ x: star.x + floatX, y: star.y + floatY, star });
+      }
+
+      // 2) Draw constellation lines connecting stars in sequence
+      if (renderedPositions.length >= 2) {
+        ctx.save();
+        const isComplete = state.stars.length === MAX_STARS;
+        const lineAlpha = isComplete
+          ? 0.42 + Math.sin(timeSec * 3.5) * 0.12 + state.constellationFlash * 0.35
+          : 0.24;
+
+        ctx.strokeStyle = isComplete
+          ? `rgba(255, 232, 163, ${Math.min(0.9, lineAlpha).toFixed(3)})`
+          : `rgba(186, 230, 253, ${lineAlpha.toFixed(3)})`;
+        ctx.lineWidth = isComplete ? 1.8 : 1.2;
+        ctx.setLineDash(isComplete ? [] : [5, 7]);
+        ctx.beginPath();
+        renderedPositions.forEach((pos, idx) => {
+          if (idx === 0) ctx.moveTo(pos.x, pos.y);
+          else ctx.lineTo(pos.x, pos.y);
+        });
+        if (isComplete) {
+          ctx.lineTo(renderedPositions[0].x, renderedPositions[0].y);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 3) Draw active glowing stars
+      for (const star of state.stars) {
+        drawGlowingStar(star, timeSec, 1);
+      }
+
+      // 4) Update & draw vanishing stars (sucking into fist)
+      for (let i = state.vanishingStars.length - 1; i >= 0; i--) {
+        const vs = state.vanishingStars[i];
+        const t = (nowMs - vs.startTime) / vs.duration;
+        if (t < 0) {
+          drawGlowingStar(vs, timeSec, 1);
+          continue;
+        }
+        if (t >= 1) {
+          createBurstParticles(vs.collapseX, vs.collapseY, vs.color, 6, 0.9);
+          state.vanishingStars.splice(i, 1);
+          continue;
+        }
+        const easeIn = t * t * t;
+        vs.x = vs.startX + (vs.collapseX - vs.startX) * easeIn;
+        vs.y = vs.startY + (vs.collapseY - vs.startY) * easeIn;
+        vs.scale = Math.max(0.05, 1 - easeIn * 0.9);
+        vs.rotation += 0.22;
+        drawGlowingStar(vs, timeSec, 1 - t);
+      }
+
+      // 5) Shockwaves
+      for (let i = state.shockwaves.length - 1; i >= 0; i--) {
+        const sw = state.shockwaves[i];
+        sw.radius += (sw.maxRadius - sw.radius) * 0.14;
+        sw.alpha -= 0.032;
+        if (sw.alpha <= 0) {
+          state.shockwaves.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2);
+        ctx.strokeStyle = sw.color;
+        ctx.globalAlpha = Math.max(0, sw.alpha);
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 6) Sparkle particles
+      for (let i = state.particles.length - 1; i >= 0; i--) {
+        const p = state.particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vx *= 0.96;
+        p.vy *= 0.96;
+        p.alpha -= p.decay;
+        if (p.alpha <= 0) {
+          state.particles.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.alpha);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // 7) 10/10 Celebration subtle full-screen golden sheen
+      if (state.constellationFlash > 0) {
+        ctx.save();
+        ctx.fillStyle = `rgba(255, 226, 138, ${(state.constellationFlash * 0.16).toFixed(3)})`;
+        ctx.fillRect(0, 0, viewportW, viewportH);
+        ctx.restore();
+        state.constellationFlash = Math.max(0, state.constellationFlash - 0.025);
+      }
+    }
+
+    function drawLightningChargeGauge(cx, cy, radius, progress, timeSec) {
+      const ringR = Math.max(44, radius * 0.78);
+      ctx.save();
+
+      // Subtle glowing electric aura building up inside fist
+      const aura = ctx.createRadialGradient(cx, cy, 4, cx, cy, ringR * 1.45);
+      aura.addColorStop(0, `rgba(125, 211, 252, ${(0.18 + progress * 0.35).toFixed(3)})`);
+      aura.addColorStop(0.55, `rgba(56, 189, 248, ${(0.08 + progress * 0.2).toFixed(3)})`);
+      aura.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = aura;
+      ctx.beginPath();
+      ctx.arc(cx, cy, ringR * 1.45, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Track ring
+      ctx.beginPath();
+      ctx.arc(cx, cy, ringR, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(125, 211, 252, 0.22)";
+      ctx.lineWidth = 4;
+      ctx.stroke();
+
+      // Progress arc
+      ctx.beginPath();
+      ctx.arc(cx, cy, ringR, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * progress);
+      ctx.strokeStyle = "#38bdf8";
+      ctx.shadowColor = "#38bdf8";
+      ctx.shadowBlur = 14;
+      ctx.lineWidth = 5;
+      ctx.lineCap = "round";
+      ctx.stroke();
+
+      // Countdown label above fist
+      ctx.shadowBlur = 8;
+      ctx.font = "700 13px Pretendard, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#e0f2fe";
+      const secs = (progress * (LIGHTNING_CHARGE_MS / 1000)).toFixed(1);
+      ctx.fillText(`⚡ ${secs}s / 3.0s`, cx, cy - ringR - 14);
+      ctx.restore();
+
+      // Pre-ignition miniature sparks along the ring as charge rises
+      if (progress > 0.3 && Math.random() < 0.25 + progress * 0.55) {
+        const a1 = timeSec * (3 + progress * 5) + Math.random() * Math.PI * 2;
+        const a2 = a1 + 0.55 + Math.random() * 0.65;
+        const x1 = cx + Math.cos(a1) * ringR;
+        const y1 = cy + Math.sin(a1) * ringR;
+        const x2 = cx + Math.cos(a2) * ringR;
+        const y2 = cy + Math.sin(a2) * ringR;
+        const sparkBolt = buildLightningBolt(x1, y1, x2, y2, 10 + progress * 12, 3);
+        strokeLightningPath(sparkBolt, 1.3 + progress * 0.8, "#38bdf8", 0.75);
+      }
+
+      // Inward energy particles
+      if (Math.random() < 0.35 + progress * 0.45) {
+        const ang = Math.random() * Math.PI * 2;
+        const dist = ringR * (1.35 + Math.random() * 0.5);
+        state.particles.push({
+          x: cx + Math.cos(ang) * dist,
+          y: cy + Math.sin(ang) * dist,
+          vx: -Math.cos(ang) * (2.2 + progress * 2.5),
+          vy: -Math.sin(ang) * (2.2 + progress * 2.5),
+          size: 1.8 + Math.random() * 1.6,
+          alpha: 0.9,
+          decay: 0.045,
+          color: Math.random() > 0.4 ? "#7dd3fc" : "#ffffff",
+        });
+      }
+    }
+
+    function drawOrbitingLightning(cx, cy, radius, nowMs, timeSec) {
+      const orbitR = Math.max(66, radius * 1.08);
+
+      // 1) Pulsing plasma core aura around the fist
+      ctx.save();
+      const pulse = 0.92 + Math.sin(timeSec * 14) * 0.1;
+      const coreAura = ctx.createRadialGradient(cx, cy, 4, cx, cy, orbitR * 1.65 * pulse);
+      coreAura.addColorStop(0, "rgba(240, 249, 255, 0.72)");
+      coreAura.addColorStop(0.28, "rgba(56, 189, 248, 0.46)");
+      coreAura.addColorStop(0.62, "rgba(99, 102, 241, 0.2)");
+      coreAura.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = coreAura;
+      ctx.beginPath();
+      ctx.arc(cx, cy, orbitR * 1.65 * pulse, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // 2) Three tilted 3D-like elliptical lightning orbits spinning fast around the hand
+      const orbitTilts = [0, Math.PI / 3, -Math.PI / 3];
+      const orbitPoints = [];
+
+      orbitTilts.forEach((tilt, idx) => {
+        const speed = idx % 2 === 0 ? 5.6 : -6.2;
+        const baseAngle = timeSec * speed + idx * 2.1;
+        const rx = orbitR * (0.95 + idx * 0.08);
+        const ry = orbitR * 0.44;
+
+        // Two opposite plasma nodes per tilted orbit
+        const nodes = [0, Math.PI].map((offset) => {
+          const theta = baseAngle + offset;
+          const lx = Math.cos(theta) * rx;
+          const ly = Math.sin(theta) * ry;
+          const x = cx + lx * Math.cos(tilt) - ly * Math.sin(tilt);
+          const y = cy + lx * Math.sin(tilt) + ly * Math.cos(tilt);
+          return { x, y, theta };
+        });
+
+        // Curved rotating lightning arc chasing each node along the ellipse
+        for (const node of nodes) {
+          orbitPoints.push(node);
+          const trailTheta = node.theta - (speed > 0 ? 1.15 : -1.15);
+          const tlx = Math.cos(trailTheta) * rx;
+          const tly = Math.sin(trailTheta) * ry;
+          const tx = cx + tlx * Math.cos(tilt) - tly * Math.sin(tilt);
+          const ty = cy + tlx * Math.sin(tilt) + tly * Math.cos(tilt);
+
+          const arcBolt = buildLightningBolt(tx, ty, node.x, node.y, 18, 3);
+          const glowCol = idx === 1 ? "#818cf8" : "#38bdf8";
+          strokeLightningPath(arcBolt, 2.1, glowCol, 0.96);
+
+          // Glowing orbiting plasma orb head
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(node.x, node.y, 5.2, 0, Math.PI * 2);
+          ctx.fillStyle = "#ffffff";
+          ctx.shadowColor = glowCol;
+          ctx.shadowBlur = 16;
+          ctx.fill();
+          ctx.restore();
+        }
+      });
+
+      // 3) Cross-hand crackling arcs jumping from fist core to orbiting nodes
+      for (let i = 0; i < 3; i++) {
+        const targetNode = orbitPoints[(Math.floor(timeSec * 18) + i * 2) % orbitPoints.length];
+        if (targetNode) {
+          const coreBolt = buildLightningBolt(cx, cy, targetNode.x, targetNode.y, 16, 3);
+          strokeLightningPath(coreBolt, 1.5, "#7dd3fc", 0.85);
+        }
+      }
+
+      // 4) Continuous electric corona sparks flinging tangentially off the spinning vortex
+      if (Math.random() < 0.72) {
+        const ang = timeSec * 7 + Math.random() * Math.PI * 2;
+        const r = orbitR * (0.7 + Math.random() * 0.45);
+        const tangent = ang + Math.PI / 2;
+        const speed = 2.0 + Math.random() * 3.0;
+        state.particles.push({
+          x: cx + Math.cos(ang) * r,
+          y: cy + Math.sin(ang) * r,
+          vx: Math.cos(tangent) * speed + (Math.random() - 0.5) * 1.4,
+          vy: Math.sin(tangent) * speed + (Math.random() - 0.5) * 1.4,
+          size: 1.5 + Math.random() * 2.1,
+          alpha: 1,
+          decay: 0.042,
+          color: Math.random() > 0.35 ? "#7dd3fc" : "#ffffff",
+        });
+      }
+
+      // 5) Floating action callout above the electrified fist
+      ctx.save();
+      ctx.font = "800 13.5px Pretendard, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#e0f2fe";
+      ctx.shadowColor = "#38bdf8";
+      ctx.shadowBlur = 12;
+      ctx.fillText("⚡ 손바닥을 펴면 폭발!", cx, cy - orbitR - 18);
+      ctx.restore();
+
+      // Subtle periodic crackle audio while orbiting
+      if (nowMs - state.lastCrackleSoundAt > 440) {
+        state.lastCrackleSoundAt = nowMs;
+        playElectricCrackle();
+      }
+    }
+
+    function drawLightningEffects(nowMs, timeSec) {
+      // 1) Active camera hands: charging gauge OR full orbiting lightning vortex
+      for (const hand of state.detectedHands) {
+        if (hand.lightningCharged) {
+          drawOrbitingLightning(
+            hand.palmCanvas.x,
+            hand.palmCanvas.y,
+            hand.handRadius,
+            nowMs,
+            timeSec
+          );
+        } else if (hand.isFist && hand.lightningProgress >= 0.12) {
+          drawLightningChargeGauge(
+            hand.palmCanvas.x,
+            hand.palmCanvas.y,
+            hand.handRadius,
+            hand.lightningProgress,
+            timeSec
+          );
+        }
+      }
+
+      // 2) Demo-mode virtual fist lightning simulation
+      if (state.demoMode && state.demoLightning.phase !== "idle") {
+        const dl = state.demoLightning;
+        dl.x = viewportW * 0.5;
+        dl.y = viewportH * 0.56;
+
+        if (dl.phase === "charging") {
+          const elapsed = nowMs - dl.startTime;
+          dl.progress = Math.min(1, elapsed / LIGHTNING_CHARGE_MS);
+          const secs = (dl.progress * (LIGHTNING_CHARGE_MS / 1000)).toFixed(1);
+          setStatus("lightning", `⚡ 번개 충전 중 ${secs}s`);
+          gestureStateLabelEl.textContent = `⚡ 데모 주먹 유지 중 (${secs}초 / 3.0초)`;
+
+          drawLightningChargeGauge(dl.x, dl.y, 76, dl.progress, timeSec);
+
+          if (elapsed >= LIGHTNING_CHARGE_MS) {
+            dl.phase = "charged";
+            dl.progress = 1;
+            playLightningChargeReady();
+            state.shockwaves.push({
+              x: dl.x,
+              y: dl.y,
+              radius: 14,
+              maxRadius: 155,
+              alpha: 0.95,
+              color: "#38bdf8",
+            });
+            createBurstParticles(dl.x, dl.y, "#7dd3fc", 24, 1.5);
+            updateDemoLightningButton();
+            setStatus("lightning", "⚡ 번개 회전 중!");
+            gestureStateLabelEl.textContent = "⚡ 번개 완충! '손바닥 펴기' 버튼 또는 E 키로 폭발!";
+            showToast("⚡ 번개 완충! 손바닥을 펴서 폭발시키세요!", "electric");
+          }
+        } else if (dl.phase === "charged") {
+          drawOrbitingLightning(dl.x, dl.y, 76, nowMs, timeSec);
+        }
+      }
+
+      // 3) Radial branching explosion bolts fading with electric flicker
+      for (let i = state.explosionBolts.length - 1; i >= 0; i--) {
+        const bolt = state.explosionBolts[i];
+        const age = nowMs - bolt.bornAt;
+        if (age < 0) continue;
+        if (age >= bolt.lifeMs) {
+          state.explosionBolts.splice(i, 1);
+          continue;
+        }
+        const progress = age / bolt.lifeMs;
+        const flicker = Math.sin(age * 0.09) > -0.45 ? 1 : 0.35;
+        const alpha = (1 - progress) * flicker;
+        strokeLightningPath(bolt.points, bolt.width * (1 - progress * 0.45), bolt.color, alpha);
+      }
+
+      // 4) Fullscreen lightning explosion flash
+      if (state.lightningFlash > 0) {
+        ctx.save();
+        ctx.fillStyle = `rgba(224, 242, 254, ${(state.lightningFlash * 0.55).toFixed(3)})`;
+        ctx.fillRect(0, 0, viewportW, viewportH);
+        ctx.restore();
+        state.lightningFlash = Math.max(0, state.lightningFlash - 0.055);
+      }
+    }
+
+    function renderLoop(nowMs) {
+      const timeSec = nowMs * 0.001;
+
+      // Run MediaPipe Hand Landmarker when new video frame arrives
+      if (
+        state.cameraActive &&
+        state.handLandmarker &&
+        videoEl.readyState >= 2 &&
+        videoEl.currentTime !== state.lastVideoTime
+      ) {
+        state.lastVideoTime = videoEl.currentTime;
+        try {
+          const result = state.handLandmarker.detectForVideo(videoEl, nowMs);
+          processHandDetections(result, nowMs);
+        } catch (err) {
+          console.warn("HandLandmarker frame error:", err);
+        }
+      }
+
+      // Apply camera screen shake during lightning explosion
+      ctx.save();
+      if (state.screenShake > 0.35) {
+        const sx = (Math.random() - 0.5) * 2 * state.screenShake;
+        const sy = (Math.random() - 0.5) * 2 * state.screenShake;
+        ctx.translate(sx, sy);
+        state.screenShake *= 0.87;
+      } else {
+        state.screenShake = 0;
+      }
+
+      drawBackgroundLayer(timeSec);
+      drawHandHologram(timeSec);
+      updateAndDrawAREffects(nowMs, timeSec);
+      drawLightningEffects(nowMs, timeSec);
+      ctx.restore();
+
+      requestAnimationFrame(renderLoop);
+    }
+
+    // =========================================================================
+    // 11. MediaPipe Initialization & Webcam Management
+    // =========================================================================
+    async function loadHandLandmarker() {
+      if (state.handLandmarker) return state.handLandmarker;
+
+      loadingTextEl.textContent = "MediaPipe WASM 및 손 인식 AI 모델 로딩 중...";
+      const vision = await FilesetResolver.forVisionTasks(
+        "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm"
+      );
+
+      const baseOptions = {
+        modelAssetPath:
+          "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
+      };
+
+      try {
+        state.handLandmarker = await HandLandmarker.createFromOptions(vision, {
+          baseOptions: { ...baseOptions, delegate: "GPU" },
+          runningMode: "VIDEO",
+          numHands: 2,
+          minHandDetectionConfidence: 0.62,
+          minHandPresenceConfidence: 0.58,
+          minTrackingConfidence: 0.58,
+        });
+      } catch (gpuErr) {
+        // Automatic safe fallback to CPU delegate if WebGL/GPU delegate is unavailable
+        console.warn("GPU delegate fallback to CPU:", gpuErr);
+        state.handLandmarker = await HandLandmarker.createFromOptions(vision, {
+          baseOptions: { ...baseOptions, delegate: "CPU" },
+          runningMode: "VIDEO",
+          numHands: 2,
+          minHandDetectionConfidence: 0.62,
+          minHandPresenceConfidence: 0.58,
+          minTrackingConfidence: 0.58,
+        });
+      }
+
+      return state.handLandmarker;
+    }
+
+    async function startCameraAR() {
+      if (state.isInitializing) return;
+      state.isInitializing = true;
+      clearModalError();
+      loadingRowEl.classList.add("visible");
+      btnStartArEl.disabled = true;
+
+      try {
+        ensureAudioContext();
+
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          throw new Error(
+            "이 브라우저 환경에서는 웹캠 접근이 지원되지 않습니다. HTTPS 또는 localhost 환경에서 실행해 주세요."
+          );
+        }
+
+        await loadHandLandmarker();
+
+        loadingTextEl.textContent = "웹캠 권한을 요청하는 중...";
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: {
+            facingMode: "user",
+            width: { ideal: 1280 },
+            height: { ideal: 720 },
+          },
+          audio: false,
+        });
+
+        state.stream = stream;
+        videoEl.srcObject = stream;
+        await videoEl.play();
+
+        state.cameraActive = true;
+        state.demoMode = false;
+        resetDemoLightning();
+        state.lastVideoTime = -1;
+        state.handTrackers.clear();
+        state.detectedHands = [];
+
+        centerOverlayEl.classList.add("hidden");
+        btnCameraLabelEl.textContent = "카메라 중지";
+        btnCameraEl.classList.remove("primary");
+        btnCameraEl.classList.add("active");
+        btnDemoToggleEl.classList.remove("active");
+        btnDemoToggleEl.setAttribute("aria-pressed", "false");
+        demoControlsEl.classList.remove("visible");
+
+        setStatus("ready", "카메라 활성 · 손 대기 중");
+        gestureStateLabelEl.textContent = "손가락을 하나씩 펼쳐 별을 띄워 보세요";
+        showToast("🎥 AR 모션 인식이 시작되었습니다!");
+      } catch (err) {
+        console.error("Camera / MediaPipe init failed:", err);
+        let friendlyMsg = err?.message || "카메라를 시작할 수 없습니다.";
+        if (err?.name === "NotAllowedError" || err?.name === "PermissionDeniedError") {
+          friendlyMsg =
+            "카메라 접근 권한이 거부되었습니다. 브라우저 주소창에서 카메라 권한을 허용한 뒤 다시 시도해 주세요.";
+        } else if (err?.name === "NotFoundError" || err?.name === "DevicesNotFoundError") {
+          friendlyMsg =
+            "연결된 웹캠을 찾을 수 없습니다. 아래 '데모 모드로 체험하기'를 눌러 기능을 바로 테스트할 수 있습니다.";
+        }
+        showModalError(friendlyMsg);
+        setStatus("", "카메라 연결 실패");
+      } finally {
+        state.isInitializing = false;
+        loadingRowEl.classList.remove("visible");
+        btnStartArEl.disabled = false;
+      }
+    }
+
+    function stopCameraAR() {
+      if (state.stream) {
+        state.stream.getTracks().forEach((track) => track.stop());
+        state.stream = null;
+      }
+      videoEl.srcObject = null;
+      state.cameraActive = false;
+      state.detectedHands = [];
+      state.handTrackers.clear();
+      state.fistHoldStart = 0;
+      state.fistProgress = 0;
+
+      btnCameraLabelEl.textContent = "카메라 시작";
+      btnCameraEl.classList.add("primary");
+      btnCameraEl.classList.remove("active");
+
+      if (!state.demoMode) {
+        setStatus("", "카메라 일시정지됨");
+        gestureStateLabelEl.textContent = "카메라를 다시 시작하거나 데모 모드를 사용해 보세요";
+        fingerCountPillEl.textContent = "펼친 손가락 0개";
+      }
+    }
+
+    function updateDemoLightningButton() {
+      const phase = state.demoLightning.phase;
+      btnDemoLightningEl.classList.remove("ready");
+      if (phase === "charging") {
+        btnDemoLightningEl.textContent = "⚡ 충전 중... (취소)";
+      } else if (phase === "charged") {
+        btnDemoLightningEl.textContent = "🖐️ 손바닥 펴기 (폭발!)";
+        btnDemoLightningEl.classList.add("ready");
+      } else {
+        btnDemoLightningEl.textContent = "⚡ 주먹 3초 번개";
+      }
+    }
+
+    function resetDemoLightning() {
+      state.demoLightning.phase = "idle";
+      state.demoLightning.startTime = 0;
+      state.demoLightning.progress = 0;
+      updateDemoLightningButton();
+    }
+
+    function toggleDemoLightning() {
+      ensureAudioContext();
+      const dl = state.demoLightning;
+      if (dl.phase === "idle") {
+        if (state.stars.length > 0) {
+          clearAllStars(viewportW * 0.5, viewportH * 0.56);
+        }
+        dl.phase = "charging";
+        dl.startTime = performance.now();
+        dl.progress = 0;
+        dl.x = viewportW * 0.5;
+        dl.y = viewportH * 0.56;
+        fingerCountPillEl.textContent = "펼친 손가락 0개";
+        updateDemoLightningButton();
+        showToast("✊ 주먹 3초 유지 시뮬레이션 시작 — 번개 충전 중...", "electric");
+      } else if (dl.phase === "charging") {
+        resetDemoLightning();
+        setStatus("demo", "데모 시뮬레이션 모드");
+        gestureStateLabelEl.textContent = "번개 충전이 취소되었습니다";
+      } else if (dl.phase === "charged") {
+        fingerCountPillEl.textContent = "펼친 손가락 5개";
+        triggerLightningExplosion(dl.x || viewportW * 0.5, dl.y || viewportH * 0.56);
+        resetDemoLightning();
+        setStatus("demo", "데모 시뮬레이션 모드");
+      }
+    }
+
+    function setDemoMode(enabled) {
+      state.demoMode = enabled;
+      btnDemoToggleEl.classList.toggle("active", enabled);
+      btnDemoToggleEl.setAttribute("aria-pressed", String(enabled));
+      demoControlsEl.classList.toggle("visible", enabled);
+      resetDemoLightning();
+
+      if (enabled) {
+        if (state.cameraActive) stopCameraAR();
+        centerOverlayEl.classList.add("hidden");
+        setStatus("demo", "데모 시뮬레이션 모드");
+        gestureStateLabelEl.textContent = "버튼 또는 키보드(Space: 펼치기 / F: 주먹 / E: 번개)로 체험해 보세요";
+        fingerCountPillEl.textContent = `펼친 손가락 ${state.demoFingersRaised}개`;
+        showToast("⚡ 데모 모드가 활성화되었습니다 (Space: +1, F: 주먹, E: 번개)");
+      } else if (!state.cameraActive) {
+        setStatus("", "시작 대기 중");
+        gestureStateLabelEl.textContent = "카메라를 시작해 모션 인식을 사용해 보세요";
+      }
+    }
+
+    function triggerDemoFingerOpen() {
+      ensureAudioContext();
+      if (state.stars.length >= MAX_STARS) {
+        showToast("✨ 이미 별 10개가 모두 생성되었습니다! 주먹으로 지워 보세요.", "gold");
+        return;
+      }
+      state.demoFingersRaised = Math.min(MAX_STARS, state.stars.length + 1);
+      fingerCountPillEl.textContent = `펼친 손가락 ${state.demoFingersRaised}개`;
+
+      const originX = viewportW * (0.25 + Math.random() * 0.5);
+      const originY = viewportH * 0.78;
+      const fingerLabel = FINGER_NAMES[(state.demoFingersRaised - 1) % 5];
+      spawnStar(originX, originY, `${fingerLabel} (데모)`);
+    }
+
+    function triggerDemoFist() {
+      ensureAudioContext();
+      fingerCountPillEl.textContent = "펼친 손가락 0개";
+      if (state.stars.length === 0) {
+        showToast("✊ 지울 별이 없습니다. 먼저 손가락을 펼쳐 보세요.");
+        return;
+      }
+      clearAllStars(viewportW * 0.5, viewportH * 0.65);
+    }
+
+    // =========================================================================
+    // 12. Event Listeners & Bootstrap
+    // =========================================================================
+    btnStartArEl.addEventListener("click", () => startCameraAR());
+    btnStartDemoEl.addEventListener("click", () => {
+      ensureAudioContext();
+      setDemoMode(true);
+    });
+
+    btnCameraEl.addEventListener("click", () => {
+      if (state.cameraActive) {
+        stopCameraAR();
+        showToast("카메라가 중지되었습니다.");
+      } else {
+        startCameraAR();
+      }
+    });
+
+    btnSkeletonEl.addEventListener("click", () => {
+      state.showSkeleton = !state.showSkeleton;
+      btnSkeletonEl.classList.toggle("active", state.showSkeleton);
+      btnSkeletonEl.setAttribute("aria-pressed", String(state.showSkeleton));
+    });
+
+    btnSoundEl.addEventListener("click", () => {
+      state.soundEnabled = !state.soundEnabled;
+      btnSoundEl.classList.toggle("active", state.soundEnabled);
+      btnSoundEl.setAttribute("aria-pressed", String(state.soundEnabled));
+      if (state.soundEnabled) {
+        ensureAudioContext();
+        showToast("🔊 사운드 효과가 켜졌습니다.");
+      } else {
+        showToast("🔇 사운드 효과가 꺼졌습니다.");
+      }
+    });
+
+    btnMirrorEl.addEventListener("click", () => {
+      state.mirror = !state.mirror;
+      btnMirrorEl.classList.toggle("active", state.mirror);
+      btnMirrorEl.setAttribute("aria-pressed", String(state.mirror));
+    });
+
+    btnDemoToggleEl.addEventListener("click", () => {
+      setDemoMode(!state.demoMode);
+    });
+
+    btnDemoFingerEl.addEventListener("click", () => triggerDemoFingerOpen());
+    btnDemoFistEl.addEventListener("click", () => triggerDemoFist());
+    btnDemoLightningEl.addEventListener("click", () => toggleDemoLightning());
+
+    // Keyboard shortcuts in demo mode (Space = finger open, F = fist clear, E = 3s lightning / explode)
+    window.addEventListener("keydown", (e) => {
+      if (!state.demoMode) return;
+      if (e.code === "Space" || e.key === "ArrowUp") {
+        e.preventDefault();
+        if (state.demoLightning.phase === "charged") {
+          toggleDemoLightning();
+        } else {
+          triggerDemoFingerOpen();
+        }
+      } else if (e.key.toLowerCase() === "f" || e.key === "Backspace" || e.key === "Escape") {
+        e.preventDefault();
+        triggerDemoFist();
+      } else if (e.key.toLowerCase() === "e") {
+        e.preventDefault();
+        toggleDemoLightning();
+      }
+    });
+
+    window.addEventListener("resize", resizeCanvas);
+
+    // Initialize UI & start 60fps render loop
+    buildStarSlots();
+    resizeCanvas();
+    initAmbientDust();
+    updateStarCounterUI();
+    requestAnimationFrame(renderLoop);
+  </script>
+</body>
+</html>
