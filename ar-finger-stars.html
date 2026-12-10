@@ -193,7 +193,41 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
+    }
+
+    .counter-header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .quick-star-toggle {
+      border: 1px solid rgba(255, 217, 125, 0.35);
+      background: rgba(255, 217, 125, 0.14);
+      color: var(--accent-gold);
+      font-family: inherit;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .quick-star-toggle:hover {
+      background: rgba(255, 217, 125, 0.24);
+    }
+
+    .quick-star-toggle.off {
+      border-color: rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-muted);
+    }
+
+    .star-counter-card.stars-disabled .star-slots,
+    .star-counter-card.stars-disabled .counter-value {
+      opacity: 0.38;
     }
 
     .counter-label {
@@ -779,8 +813,43 @@
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 4px;
-      padding: 10px 12px;
+      padding: 10px 12px 8px;
+    }
+
+    .skillbook-bulk {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      padding: 0 12px 10px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .bulk-btn {
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 6px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .bulk-btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--text-primary);
+    }
+
+    .bulk-btn.default-btn:hover {
+      border-color: rgba(255, 217, 125, 0.45);
+      color: var(--accent-gold);
+    }
+
+    .bulk-btn.off-btn:hover {
+      border-color: rgba(253, 164, 175, 0.45);
+      color: var(--accent-rose);
     }
 
     .skill-tab {
@@ -819,21 +888,73 @@
     }
 
     .skill-card {
-      padding: 11px 12px;
+      padding: 10px 12px;
       border-radius: 14px;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid rgba(255, 255, 255, 0.07);
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
+      opacity: 0.68;
       transition: all 0.22s ease;
     }
 
+    .skill-card.enabled {
+      opacity: 1;
+      background: rgba(255, 255, 255, 0.06);
+      border-color: rgba(125, 211, 252, 0.32);
+    }
+
     .skill-card.active-now {
-      background: rgba(56, 189, 248, 0.14);
-      border-color: rgba(125, 211, 252, 0.6);
-      box-shadow: 0 0 18px rgba(56, 189, 248, 0.2);
+      opacity: 1;
+      background: rgba(56, 189, 248, 0.16);
+      border-color: rgba(125, 211, 252, 0.72);
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.24);
+    }
+
+    .skill-card-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    /* Apple-style Toggle Switch */
+    .toggle-switch {
+      position: relative;
+      width: 38px;
+      height: 22px;
+      border-radius: 9999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.12);
+      cursor: pointer;
+      padding: 0;
+      transition: all 0.2s ease;
+    }
+
+    .toggle-switch::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #cbd5e1;
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s ease;
+    }
+
+    .toggle-switch[aria-checked="true"] {
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      border-color: rgba(186, 230, 253, 0.75);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.4);
+    }
+
+    .toggle-switch[aria-checked="true"]::after {
+      transform: translateX(16px);
+      background: #ffffff;
     }
 
     .skill-card-info {
@@ -960,11 +1081,14 @@
         </div>
       </div>
 
-      <div class="star-counter-card" aria-live="polite">
+      <div id="star-counter-card" class="star-counter-card" aria-live="polite">
         <div class="counter-header">
           <span class="counter-label">AR 별자리 컬렉션</span>
-          <div class="counter-value">
-            <strong id="star-count">0</strong><span> / 10</span>
+          <div class="counter-header-right">
+            <button id="btn-quick-stars" class="quick-star-toggle" type="button" aria-pressed="true" title="기본 별·주먹 초기화 기능 켜기/끄기">별 ON</button>
+            <div class="counter-value">
+              <strong id="star-count">0</strong><span> / 10</span>
+            </div>
           </div>
         </div>
         <div id="star-slots" class="star-slots" aria-label="생성된 별 10개 표시"></div>
@@ -978,14 +1102,12 @@
     <footer class="bottom-area">
       <div id="active-skills-strip" class="active-skills-strip" aria-live="polite"></div>
 
-      <div class="gesture-hint" role="note">
-        <span>🖐️ <strong>손가락</strong> → 별 +1</span>
+      <div id="gesture-hint" class="gesture-hint" role="note">
+        <span>🖐️ <strong>손가락 펼치기</strong> → 별 +1 (최대 10개)</span>
         <span class="hint-divider" aria-hidden="true"></span>
-        <span>✊ <strong>주먹(3초→펴기)</strong> → 초기화·번개폭발</span>
+        <span>✊ <strong>주먹 쥐기</strong> → 별 모두 사라짐</span>
         <span class="hint-divider" aria-hidden="true"></span>
-        <span>🔥 <strong>입 벌리기</strong> → 정면 불꽃 방사</span>
-        <span class="hint-divider" aria-hidden="true"></span>
-        <span>✨ <strong>AR 도감</strong>에서 13종 제스처 확인!</span>
+        <span>🎛️ <strong>기능 선택</strong>에서 추가 AR 켜기/끄기</span>
       </div>
 
       <nav class="control-dock" aria-label="AR 제어 버튼">
@@ -997,11 +1119,11 @@
           <span id="btn-camera-label">카메라 시작</span>
         </button>
 
-        <button id="btn-skillbook" class="dock-btn" type="button" aria-expanded="false" title="13가지 AR 제스처 도감 및 즉시 체험">
+        <button id="btn-skillbook" class="dock-btn" type="button" aria-expanded="false" title="원하는 AR 기능만 골라서 켜기/끄기">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 2l2.2 4.8L19.5 8l-3.8 3.6.9 5.2L12 14.3 7.4 16.8l.9-5.2L4.5 8l5.3-1.2L12 2z" />
           </svg>
-          <span>AR 도감 (13)</span>
+          <span id="btn-skillbook-label">기능 선택 (2/13)</span>
         </button>
 
         <button id="btn-skeleton" class="dock-btn active" type="button" aria-pressed="true" title="손 랜드마크 표시 전환">
@@ -1048,20 +1170,25 @@
     </footer>
   </section>
 
-  <!-- AR Skill Book Drawer (13 Skills: Core + Fire + Fun 3 + Wonder 3 + Creative 3) -->
-  <aside id="skillbook-drawer" class="skillbook-drawer" aria-label="AR 제스처 도감">
+  <!-- AR Skill Book Drawer (Selective ON/OFF for all 13 Skills) -->
+  <aside id="skillbook-drawer" class="skillbook-drawer" aria-label="AR 기능 선택 패널">
     <div class="skillbook-header">
       <div class="skillbook-title-group">
-        <h3>✨ AR 스킬 도감 (13종)</h3>
-        <p>손·표정 제스처로 발동하거나 '체험' 버튼으로 바로 테스트</p>
+        <h3>🎛️ AR 기능 선택 <span id="enabled-count-badge" style="color:var(--accent-cyan);">(2/13)</span></h3>
+        <p>선택(ON)한 기능만 동작합니다 · 기본 기능도 끌 수 있습니다</p>
       </div>
-      <button id="btn-skillbook-close" class="skillbook-close" type="button" aria-label="도감 닫기">✕</button>
+      <button id="btn-skillbook-close" class="skillbook-close" type="button" aria-label="패널 닫기">✕</button>
     </div>
     <div class="skillbook-tabs" role="tablist" aria-label="AR 기능 카테고리">
       <button class="skill-tab active" type="button" data-cat="all" role="tab" aria-selected="true">전체</button>
       <button class="skill-tab" type="button" data-cat="fun" role="tab" aria-selected="false">재미 3</button>
       <button class="skill-tab" type="button" data-cat="wonder" role="tab" aria-selected="false">신기 3</button>
       <button class="skill-tab" type="button" data-cat="creative" role="tab" aria-selected="false">창의 3</button>
+    </div>
+    <div class="skillbook-bulk" aria-label="일괄 선택 제어">
+      <button id="btn-skills-default" class="bulk-btn default-btn" type="button">⭐ 기본값 (2개)</button>
+      <button id="btn-skills-all-on" class="bulk-btn" type="button">✨ 전체 켜기</button>
+      <button id="btn-skills-all-off" class="bulk-btn off-btn" type="button">⏸️ 전체 끄기</button>
     </div>
     <div id="skillbook-list" class="skillbook-list"></div>
   </aside>
@@ -1072,8 +1199,8 @@
       <div class="hero-badge">✨ Hand + Face Multi-Modal AR Studio</div>
       <h2 id="modal-title">손과 표정으로 펼치는<br />13가지 인터랙티브 AR</h2>
       <p>
-        실시간 손·얼굴 모션 인식으로 별자리, 번개 폭발, 드래곤 불꽃 방사부터<br />
-        재미·신기·창의 AR 9종까지 웹캠 하나로 바로 체험하세요.
+        기본 모드는 <strong>손가락 별 10개 + 주먹 초기화</strong>로 깔끔하게 시작합니다.<br />
+        하단 <strong>기능 선택</strong>에서 불꽃·번개·재미·신기·창의 AR을 원하는 것만 켜고 끌 수 있습니다.
       </p>
 
       <div class="rule-grid">
@@ -1164,6 +1291,8 @@
     const FINGER_DEBOUNCE_FRAMES = 3; // Consecutive frames required to confirm finger state flip
     const FINGER_SPAWN_COOLDOWN_MS = 380; // Per-finger cooldown to prevent edge chatter
     const MAX_PARTICLES = 460;
+    const DEFAULT_ENABLED_SKILLS = ["stars", "fistClear"];
+    const FACE_SKILL_IDS = ["fireBreath", "winkHeart", "smileRainbow", "cheekBubble", "laserEyes", "headHalo"];
 
     // 13 AR Skills Catalog (Core 4 + Fun 3 + Wonder 3 + Creative 3)
     const AR_SKILLS = [
@@ -1197,10 +1326,13 @@
 
     const statusDotEl = document.getElementById("status-dot");
     const statusTextEl = document.getElementById("status-text");
+    const starCounterCardEl = document.getElementById("star-counter-card");
+    const btnQuickStarsEl = document.getElementById("btn-quick-stars");
     const starCountEl = document.getElementById("star-count");
     const starSlotsEl = document.getElementById("star-slots");
     const gestureStateLabelEl = document.getElementById("gesture-state-label");
     const fingerCountPillEl = document.getElementById("finger-count-pill");
+    const gestureHintEl = document.getElementById("gesture-hint");
 
     const centerOverlayEl = document.getElementById("center-overlay");
     const btnStartArEl = document.getElementById("btn-start-ar");
@@ -1220,8 +1352,13 @@
     const btnDemoFistEl = document.getElementById("btn-demo-fist");
     const btnDemoLightningEl = document.getElementById("btn-demo-lightning");
     const btnSkillbookEl = document.getElementById("btn-skillbook");
+    const btnSkillbookLabelEl = document.getElementById("btn-skillbook-label");
+    const enabledCountBadgeEl = document.getElementById("enabled-count-badge");
     const skillbookDrawerEl = document.getElementById("skillbook-drawer");
     const btnSkillbookCloseEl = document.getElementById("btn-skillbook-close");
+    const btnSkillsDefaultEl = document.getElementById("btn-skills-default");
+    const btnSkillsAllOnEl = document.getElementById("btn-skills-all-on");
+    const btnSkillsAllOffEl = document.getElementById("btn-skills-all-off");
     const skillbookListEl = document.getElementById("skillbook-list");
     const activeSkillsStripEl = document.getElementById("active-skills-strip");
     const toastContainerEl = document.getElementById("toast-container");
@@ -1302,6 +1439,7 @@
         pinchY: 0,
       },
       kaleidoscopes: [],    // Creative 3: Active V-sign hologram prisms
+      enabledSkills: new Set(DEFAULT_ENABLED_SKILLS), // Only selected skills activate (default: stars + fistClear)
       demoEffectTimers: {}, // Map of skillId -> expiry timestamp for instant "체험" testing
       activeSkillSet: new Set(),
       lastBadgeSignature: "",
@@ -2194,44 +2332,51 @@
 
         // Per-hand 3s Fist Lightning Charge -> Palm Open Explosion state machine
         let explodedThisFrame = false;
-        if (evalResult.isFist && confirmedCount === 0) {
-          if (tracker.fistSince === 0) {
-            tracker.fistSince = nowMs;
-          }
-          const fistElapsed = nowMs - tracker.fistSince;
-          tracker.lightningProgress = Math.min(1, fistElapsed / LIGHTNING_CHARGE_MS);
+        if (isSkillEnabled("lightning")) {
+          if (evalResult.isFist && confirmedCount === 0) {
+            if (tracker.fistSince === 0) {
+              tracker.fistSince = nowMs;
+            }
+            const fistElapsed = nowMs - tracker.fistSince;
+            tracker.lightningProgress = Math.min(1, fistElapsed / LIGHTNING_CHARGE_MS);
 
-          if (fistElapsed >= LIGHTNING_CHARGE_MS && !tracker.lightningCharged) {
-            tracker.lightningCharged = true;
-            playLightningChargeReady();
-            state.shockwaves.push({
-              x: palmCanvas.x,
-              y: palmCanvas.y,
-              radius: 14,
-              maxRadius: handRadius * 2.1,
-              alpha: 0.95,
-              color: "#38bdf8",
-            });
-            createBurstParticles(palmCanvas.x, palmCanvas.y, "#7dd3fc", 24, 1.5);
-            showToast("⚡ 번개 완충! 손바닥을 펴서 폭발시키세요!", "electric");
-          }
-        } else if (tracker.lightningCharged) {
-          // Charged hand opened palm (4~5 fingers extended) -> EXPLODE!
-          if (confirmedCount >= 4) {
-            triggerLightningExplosion(palmCanvas.x, palmCanvas.y);
-            tracker.lightningCharged = false;
+            if (fistElapsed >= LIGHTNING_CHARGE_MS && !tracker.lightningCharged) {
+              tracker.lightningCharged = true;
+              playLightningChargeReady();
+              state.shockwaves.push({
+                x: palmCanvas.x,
+                y: palmCanvas.y,
+                radius: 14,
+                maxRadius: handRadius * 2.1,
+                alpha: 0.95,
+                color: "#38bdf8",
+              });
+              createBurstParticles(palmCanvas.x, palmCanvas.y, "#7dd3fc", 24, 1.5);
+              showToast("⚡ 번개 완충! 손바닥을 펴서 폭발시키세요!", "electric");
+            }
+          } else if (tracker.lightningCharged) {
+            // Charged hand opened palm (4~5 fingers extended) -> EXPLODE!
+            if (confirmedCount >= 4) {
+              triggerLightningExplosion(palmCanvas.x, palmCanvas.y);
+              tracker.lightningCharged = false;
+              tracker.fistSince = 0;
+              tracker.lightningProgress = 0;
+              explodedThisFrame = true;
+            }
+            // While transitioning from fist -> open palm (1..3 fingers), keep charge armed
+          } else {
             tracker.fistSince = 0;
             tracker.lightningProgress = 0;
-            explodedThisFrame = true;
           }
-          // While transitioning from fist -> open palm (1..3 fingers), keep charge armed
         } else {
           tracker.fistSince = 0;
           tracker.lightningProgress = 0;
+          tracker.lightningCharged = false;
         }
 
-        // Spawn stars on rising-edge finger openings (suppressed when lightning is armed or just exploded)
+        // Spawn stars on rising-edge finger openings (only when "stars" skill is enabled)
         if (
+          isSkillEnabled("stars") &&
           newlyOpenedFingers.length > 0 &&
           !tracker.lightningCharged &&
           !explodedThisFrame &&
@@ -2286,7 +2431,7 @@
       );
 
       if (allVisibleHandsAreFist && processedHands.length > 0) {
-        if (state.stars.length > 0 && !state.fistTriggered) {
+        if (isSkillEnabled("fistClear") && state.stars.length > 0 && !state.fistTriggered) {
           if (state.fistHoldStart === 0) {
             state.fistHoldStart = nowMs;
           }
@@ -2302,11 +2447,11 @@
             state.fistProgress = 0;
             state.fistHoldStart = 0;
           }
-        } else if (anyLightningCharged) {
+        } else if (isSkillEnabled("lightning") && anyLightningCharged) {
           state.fistProgress = 0;
           setStatus("lightning", "⚡ 번개 회전 중!");
           gestureStateLabelEl.textContent = "⚡ 번개 완충! 손바닥을 활짝 펴면 폭발합니다!";
-        } else if (maxLightningProgress >= 0.12) {
+        } else if (isSkillEnabled("lightning") && maxLightningProgress >= 0.12) {
           state.fistProgress = 0;
           const secs = (maxLightningProgress * (LIGHTNING_CHARGE_MS / 1000)).toFixed(1);
           setStatus("lightning", `⚡ 번개 충전 중 ${secs}s`);
@@ -2315,7 +2460,11 @@
           state.fistProgress = 0;
           setStatus("fist", "주먹 인식됨");
           if (state.stars.length === 0) {
-            gestureStateLabelEl.textContent = "주먹을 3초 유지하면 번개가 충전됩니다";
+            gestureStateLabelEl.textContent = isSkillEnabled("lightning")
+              ? "주먹을 3초 유지하면 번개가 충전됩니다"
+              : isSkillEnabled("stars")
+                ? "손가락을 하나씩 펼쳐 별을 만들어 보세요"
+                : "기능 선택에서 원하는 AR 기능을 켜 보세요";
           }
         }
       } else {
@@ -2324,13 +2473,20 @@
         if (totalConfirmedExtended > 0) {
           state.fistTriggered = false;
         }
-        if (anyLightningCharged) {
+        if (isSkillEnabled("lightning") && anyLightningCharged) {
           setStatus("lightning", "⚡ 번개 대기 중!");
           gestureStateLabelEl.textContent = "⚡ 손바닥을 활짝 펴면 번개가 폭발합니다!";
         } else if (processedHands.length > 0) {
           setStatus("tracking", `손 ${processedHands.length}개 추적 중`);
-          if (state.stars.length >= MAX_STARS) {
-            gestureStateLabelEl.textContent = "별 10개 완성! 주먹을 쥐면 모두 사라집니다";
+          if (!isSkillEnabled("stars")) {
+            gestureStateLabelEl.textContent =
+              state.enabledSkills.size === 0
+                ? "모든 AR 기능이 꺼져 있습니다 · 기능 선택에서 켜 보세요"
+                : `선택된 AR 기능 ${state.enabledSkills.size}개 동작 중`;
+          } else if (state.stars.length >= MAX_STARS) {
+            gestureStateLabelEl.textContent = isSkillEnabled("fistClear")
+              ? "별 10개 완성! 주먹을 쥐면 모두 사라집니다"
+              : "별 10개 완성!";
           } else {
             gestureStateLabelEl.textContent = "손가락을 하나 더 펼치면 별이 생깁니다";
           }
@@ -2493,7 +2649,7 @@
       state.face.headTiltDeg = headTiltDeg;
 
       // 1) CORE REQUEST: Open mouth -> Front-facing 3D Dragon Fire Breath!
-      if (jawOpen > 0.36) {
+      if (isSkillEnabled("fireBreath") && jawOpen > 0.36) {
         state.face.fireActive = true;
         spawnFireBreathParticles(mouthCenter.x, mouthCenter.y, Math.min(1.5, jawOpen * 1.7));
         if (nowMs - state.face.lastFireSoundAt > 260) {
@@ -2506,7 +2662,12 @@
 
       // 2) FUN 1: Wink Heart Cannon
       const winkDiff = Math.abs(blinkL - blinkR);
-      if (winkDiff > 0.42 && Math.max(blinkL, blinkR) > 0.55 && nowMs - state.face.lastWinkAt > 680) {
+      if (
+        isSkillEnabled("winkHeart") &&
+        winkDiff > 0.42 &&
+        Math.max(blinkL, blinkR) > 0.55 &&
+        nowMs - state.face.lastWinkAt > 680
+      ) {
         state.face.lastWinkAt = nowMs;
         const winkingLeft = blinkL > blinkR;
         const eyeOrigin = winkingLeft ? leftEye : rightEye;
@@ -2514,7 +2675,7 @@
       }
 
       // 3) FUN 2: Big Smile -> Rainbow Arch & Pastel Petals Shower
-      if (smile > 0.52) {
+      if (isSkillEnabled("smileRainbow") && smile > 0.52) {
         state.face.rainbowAlpha = Math.min(1, state.face.rainbowAlpha + 0.08);
         if (Math.random() < 0.65) spawnRainbowPetal();
       } else {
@@ -2522,13 +2683,13 @@
       }
 
       // 4) FUN 3: Cheek Puff / Lip Pucker -> Iridescent Bubbles
-      if (cheekPuff > 0.34 && nowMs - state.face.lastBubbleAt > 170) {
+      if (isSkillEnabled("cheekBubble") && cheekPuff > 0.34 && nowMs - state.face.lastBubbleAt > 170) {
         state.face.lastBubbleAt = nowMs;
         spawnBubble(mouthCenter.x, mouthCenter.y);
       }
 
       // 5) WONDER 1: Eyebrow Raise -> Superhero Laser Eyes
-      if (browUp > 0.46) {
+      if (isSkillEnabled("laserEyes") && browUp > 0.46) {
         state.face.laserActive = true;
         if (nowMs - state.face.lastLaserSoundAt > 240) {
           state.face.lastLaserSoundAt = nowMs;
@@ -2539,7 +2700,7 @@
       }
 
       // 6) CREATIVE 2: Head Tilt -> Sacred Sound Halo & Harmonic Synth
-      if (Math.abs(headTiltDeg) > 14) {
+      if (isSkillEnabled("headHalo") && Math.abs(headTiltDeg) > 14) {
         state.face.haloActive = true;
         if (nowMs - state.face.lastHaloNoteAt > 360) {
           state.face.lastHaloNoteAt = nowMs;
@@ -2552,7 +2713,7 @@
 
     function processAdvancedHandSkills(processedHands, nowMs) {
       // A) Interactive Bubble Pop with ANY extended fingertip!
-      if (state.bubbles.length > 0 && processedHands.length > 0) {
+      if (isSkillEnabled("cheekBubble") && state.bubbles.length > 0 && processedHands.length > 0) {
         for (const hand of processedHands) {
           for (let f = 0; f < 5; f++) {
             if (!hand.confirmedFingers[f]) continue;
@@ -2578,7 +2739,7 @@
       }
 
       // B) WONDER 2: Two-Hand Energy Sphere (Kamehameha)
-      if (processedHands.length >= 2) {
+      if (isSkillEnabled("energySphere") && processedHands.length >= 2) {
         const h1 = processedHands[0];
         const h2 = processedHands[1];
         const c1 = h1.confirmedFingers.filter(Boolean).length;
@@ -2623,36 +2784,38 @@
 
       // C) WONDER 3: Pinch (Thumb + Index) Star Telekinesis
       let pinchFound = false;
-      for (const hand of processedHands) {
-        const thumbTip = hand.points[4];
-        const indexTip = hand.points[8];
-        const pinchDist = Math.hypot(thumbTip.x - indexTip.x, thumbTip.y - indexTip.y);
-        if (!hand.isFist && pinchDist < Math.max(30, hand.handRadius * 0.38) && state.stars.length > 0) {
-          pinchFound = true;
-          const px = (thumbTip.x + indexTip.x) * 0.5;
-          const py = (thumbTip.y + indexTip.y) * 0.5;
-          state.telekinesis.active = true;
-          state.telekinesis.pinchX = px;
-          state.telekinesis.pinchY = py;
+      if (isSkillEnabled("telekinesis") && state.stars.length > 0) {
+        for (const hand of processedHands) {
+          const thumbTip = hand.points[4];
+          const indexTip = hand.points[8];
+          const pinchDist = Math.hypot(thumbTip.x - indexTip.x, thumbTip.y - indexTip.y);
+          if (!hand.isFist && pinchDist < Math.max(30, hand.handRadius * 0.38)) {
+            pinchFound = true;
+            const px = (thumbTip.x + indexTip.x) * 0.5;
+            const py = (thumbTip.y + indexTip.y) * 0.5;
+            state.telekinesis.active = true;
+            state.telekinesis.pinchX = px;
+            state.telekinesis.pinchY = py;
 
-          let targetStar = state.stars.find((s) => s.id === state.telekinesis.starId);
-          if (!targetStar) {
-            // Grab nearest star
-            let bestDist = Infinity;
-            for (const s of state.stars) {
-              const d = Math.hypot(s.x - px, s.y - py);
-              if (d < bestDist) {
-                bestDist = d;
-                targetStar = s;
+            let targetStar = state.stars.find((s) => s.id === state.telekinesis.starId);
+            if (!targetStar) {
+              // Grab nearest star
+              let bestDist = Infinity;
+              for (const s of state.stars) {
+                const d = Math.hypot(s.x - px, s.y - py);
+                if (d < bestDist) {
+                  bestDist = d;
+                  targetStar = s;
+                }
               }
+              if (targetStar) state.telekinesis.starId = targetStar.id;
             }
-            if (targetStar) state.telekinesis.starId = targetStar.id;
+            if (targetStar) {
+              targetStar.targetX = px;
+              targetStar.targetY = py - 24;
+            }
+            break;
           }
-          if (targetStar) {
-            targetStar.targetX = px;
-            targetStar.targetY = py - 24;
-          }
-          break;
         }
       }
       if (!pinchFound) {
@@ -2662,11 +2825,13 @@
 
       // D) CREATIVE 1: Index-Only Air Neon Drawing ([F, T, F, F, F])
       let drawingHand = null;
-      for (const hand of processedHands) {
-        const f = hand.confirmedFingers;
-        if (!f[0] && f[1] && !f[2] && !f[3] && !f[4]) {
-          drawingHand = hand;
-          break;
+      if (isSkillEnabled("neonDraw")) {
+        for (const hand of processedHands) {
+          const f = hand.confirmedFingers;
+          if (!f[0] && f[1] && !f[2] && !f[3] && !f[4]) {
+            drawingHand = hand;
+            break;
+          }
         }
       }
       if (drawingHand && !state.telekinesis.active) {
@@ -2688,24 +2853,169 @@
 
       // E) CREATIVE 3: Peace / V-Sign (✌️) Kaleidoscope Hologram Prism ([F, T, T, F, F])
       const activeKals = [];
-      for (const hand of processedHands) {
-        const f = hand.confirmedFingers;
-        if (!f[0] && f[1] && f[2] && !f[3] && !f[4]) {
-          const iTip = hand.points[8];
-          const mTip = hand.points[12];
-          const cx = (iTip.x + mTip.x) * 0.5;
-          const cy = (iTip.y + mTip.y) * 0.5;
-          const spread = Math.max(46, Math.hypot(iTip.x - mTip.x, iTip.y - mTip.y) * 1.25);
-          const angle = Math.atan2(mTip.y - iTip.y, mTip.x - iTip.x);
-          activeKals.push({ x: cx, y: cy, radius: Math.min(130, spread), angle });
+      if (isSkillEnabled("kaleidoscope")) {
+        for (const hand of processedHands) {
+          const f = hand.confirmedFingers;
+          if (!f[0] && f[1] && f[2] && !f[3] && !f[4]) {
+            const iTip = hand.points[8];
+            const mTip = hand.points[12];
+            const cx = (iTip.x + mTip.x) * 0.5;
+            const cy = (iTip.y + mTip.y) * 0.5;
+            const spread = Math.max(46, Math.hypot(iTip.x - mTip.x, iTip.y - mTip.y) * 1.25);
+            const angle = Math.atan2(mTip.y - iTip.y, mTip.x - iTip.x);
+            activeKals.push({ x: cx, y: cy, radius: Math.min(130, spread), angle });
+          }
         }
       }
       state.kaleidoscopes = activeKals;
     }
 
     // =========================================================================
-    // 9.6 AR Skill Book UI & Instant Preview Controller
+    // 9.6 Selective AR Skill Activation & Skill Book UI
     // =========================================================================
+    function isSkillEnabled(skillId) {
+      return state.enabledSkills.has(skillId);
+    }
+
+    function needsFaceTracking() {
+      return FACE_SKILL_IDS.some((id) => state.enabledSkills.has(id));
+    }
+
+    function cleanupSkillState(skillId) {
+      state.demoEffectTimers[skillId] = 0;
+      switch (skillId) {
+        case "fistClear":
+          state.fistHoldStart = 0;
+          state.fistProgress = 0;
+          break;
+        case "lightning":
+          resetDemoLightning();
+          for (const tracker of state.handTrackers.values()) {
+            tracker.fistSince = 0;
+            tracker.lightningProgress = 0;
+            tracker.lightningCharged = false;
+          }
+          break;
+        case "fireBreath":
+          state.face.fireActive = false;
+          state.fireParticles = [];
+          break;
+        case "winkHeart":
+          state.face.lastWinkAt = 0;
+          state.hearts = [];
+          break;
+        case "smileRainbow":
+          state.face.rainbowAlpha = 0;
+          state.petals = [];
+          break;
+        case "cheekBubble":
+          state.bubbles = [];
+          break;
+        case "laserEyes":
+          state.face.laserActive = false;
+          break;
+        case "energySphere":
+          state.energySphere.active = false;
+          state.energySphere.prevDist = 0;
+          break;
+        case "telekinesis":
+          state.telekinesis.active = false;
+          state.telekinesis.starId = null;
+          break;
+        case "neonDraw":
+          state.neonStrokes = [];
+          state.activeNeonStroke = null;
+          break;
+        case "headHalo":
+          state.face.haloActive = false;
+          break;
+        case "kaleidoscope":
+          state.kaleidoscopes = [];
+          break;
+      }
+    }
+
+    function syncEnabledSkillsUI() {
+      const count = state.enabledSkills.size;
+      const total = AR_SKILLS.length;
+      btnSkillbookLabelEl.textContent = `기능 선택 (${count}/${total})`;
+      enabledCountBadgeEl.textContent = `(${count}/${total})`;
+
+      // Top-right quick star toggle mirrors core star feature state
+      const coreStarsOn = isSkillEnabled("stars");
+      btnQuickStarsEl.textContent = coreStarsOn ? "별 ON" : "별 OFF";
+      btnQuickStarsEl.classList.toggle("off", !coreStarsOn);
+      btnQuickStarsEl.setAttribute("aria-pressed", String(coreStarsOn));
+      starCounterCardEl.classList.toggle("stars-disabled", !coreStarsOn);
+
+      // Update dynamic bottom gesture hint to show only currently enabled highlights
+      if (count === 0) {
+        gestureHintEl.innerHTML =
+          `<span>⏸️ <strong>모든 AR 기능이 꺼져 있습니다</strong></span>` +
+          `<span class="hint-divider" aria-hidden="true"></span>` +
+          `<span>🎛️ <strong>기능 선택</strong>에서 원하는 AR을 켜 보세요</span>`;
+      } else {
+        const enabledObjs = AR_SKILLS.filter((s) => state.enabledSkills.has(s.id));
+        const previewItems = enabledObjs.slice(0, 3).map(
+          (s) => `<span>${s.emoji} <strong>${s.name}</strong></span>`
+        );
+        if (enabledObjs.length > 3) {
+          previewItems.push(`<span>외 <strong>+${enabledObjs.length - 3}개</strong> 활성</span>`);
+        } else {
+          previewItems.push(`<span>🎛️ <strong>기능 선택</strong>에서 추가 켜기</span>`);
+        }
+        gestureHintEl.innerHTML = previewItems.join(`<span class="hint-divider" aria-hidden="true"></span>`);
+      }
+
+      renderSkillBook();
+    }
+
+    function setSkillEnabled(skillId, enabled, silent = false) {
+      const skill = AR_SKILLS.find((s) => s.id === skillId);
+      if (!skill) return;
+
+      if (enabled) {
+        state.enabledSkills.add(skillId);
+      } else {
+        state.enabledSkills.delete(skillId);
+        cleanupSkillState(skillId);
+      }
+
+      syncEnabledSkillsUI();
+      if (!silent) {
+        showToast(
+          enabled ? `${skill.emoji} ${skill.name} 켜짐` : `⏸️ ${skill.name} 꺼짐`,
+          enabled ? "electric" : ""
+        );
+      }
+    }
+
+    function applySkillPreset(mode) {
+      if (mode === "default") {
+        AR_SKILLS.forEach((s) => {
+          const on = DEFAULT_ENABLED_SKILLS.includes(s.id);
+          if (on) state.enabledSkills.add(s.id);
+          else {
+            state.enabledSkills.delete(s.id);
+            cleanupSkillState(s.id);
+          }
+        });
+        syncEnabledSkillsUI();
+        showToast("⭐ 기본값(손가락 별 10개 + 주먹 초기화)으로 설정됨", "gold");
+      } else if (mode === "all") {
+        AR_SKILLS.forEach((s) => state.enabledSkills.add(s.id));
+        syncEnabledSkillsUI();
+        showToast("✨ 13가지 AR 기능이 모두 켜졌습니다!", "electric");
+      } else if (mode === "none") {
+        AR_SKILLS.forEach((s) => {
+          state.enabledSkills.delete(s.id);
+          cleanupSkillState(s.id);
+        });
+        syncEnabledSkillsUI();
+        showToast("⏸️ 모든 AR 기능이 꺼졌습니다 (기본 별자리 포함)", "rose");
+      }
+    }
+
     function renderSkillBook() {
       const filter = state.skillbookFilter;
       const list = filter === "all" ? AR_SKILLS : AR_SKILLS.filter((s) => s.cat === filter);
@@ -2713,8 +3023,13 @@
       const frag = document.createDocumentFragment();
 
       for (const skill of list) {
+        const isEnabled = state.enabledSkills.has(skill.id);
+        const isActiveNow = state.activeSkillSet.has(skill.id);
         const card = document.createElement("div");
-        card.className = "skill-card" + (state.activeSkillSet.has(skill.id) ? " active-now" : "");
+        card.className =
+          "skill-card" +
+          (isEnabled ? " enabled" : "") +
+          (isActiveNow ? " active-now" : "");
         card.dataset.skillId = skill.id;
         card.innerHTML = `
           <div class="skill-card-info">
@@ -2724,7 +3039,17 @@
             </div>
             <div class="skill-card-desc">${skill.desc}</div>
           </div>
-          <button class="skill-try-btn" type="button" data-try="${skill.id}">${skill.tryLabel}</button>
+          <div class="skill-card-actions">
+            <button
+              class="toggle-switch"
+              type="button"
+              role="switch"
+              aria-checked="${isEnabled}"
+              aria-label="${skill.name} 켜기/끄기"
+              data-toggle="${skill.id}"
+            ></button>
+            <button class="skill-try-btn" type="button" data-try="${skill.id}">${skill.tryLabel}</button>
+          </div>
         `;
         frag.appendChild(card);
       }
@@ -2744,6 +3069,14 @@
       const cx = viewportW * 0.5;
       const cy = viewportH * 0.54;
 
+      // Auto-enable the previewed skill so the user immediately sees it work
+      if (!isSkillEnabled(skillId)) {
+        setSkillEnabled(skillId, true, true);
+      }
+      if (skillId === "telekinesis" && !isSkillEnabled("stars")) {
+        setSkillEnabled("stars", true, true);
+      }
+
       if (!state.cameraActive && !state.demoMode) {
         setDemoMode(true);
       }
@@ -2761,35 +3094,35 @@
         case "fireBreath":
           state.demoEffectTimers.fireBreath = now + 2600;
           playFireBreathWhoosh();
-          showToast("🔥 정면 드래곤 불꽃 방사 발동!", "fire");
+          showToast("🔥 정면 드래곤 불꽃 방사 활성화 & 발동!", "fire");
           break;
         case "winkHeart":
           state.demoEffectTimers.winkHeart = now + 1500;
           spawnWinkHearts(cx - 50, cy - 40, -0.3);
           spawnWinkHearts(cx + 50, cy - 40, 0.3);
-          showToast("😎 윙크 하트 빔 발사!");
+          showToast("😎 윙크 하트 빔 활성화 & 발사!");
           break;
         case "smileRainbow":
           state.demoEffectTimers.smileRainbow = now + 3600;
           for (let i = 0; i < 18; i++) spawnRainbowPetal();
           playConstellationComplete();
-          showToast("🌈 활짝 미소 무지개 & 꽃잎 샤워!", "gold");
+          showToast("🌈 활짝 미소 무지개 & 꽃잎 샤워 활성화!", "gold");
           break;
         case "cheekBubble":
           state.demoEffectTimers.cheekBubble = now + 2600;
           for (let i = 0; i < 10; i++) spawnBubble(cx, cy);
           playBubblePopSound();
-          showToast("🫧 무지개 비눗방울 방출! 손끝으로 터뜨려 보세요");
+          showToast("🫧 비눗방울 활성화! 손끝으로 터뜨려 보세요");
           break;
         case "laserEyes":
           state.demoEffectTimers.laserEyes = now + 2600;
           playLaserBeamHum();
-          showToast("👁️ 눈썹 레이저 아이 빔 가동!", "electric");
+          showToast("👁️ 눈썹 레이저 아이 빔 활성화!", "electric");
           break;
         case "energySphere":
           state.demoEffectTimers.energySphere = now + 3200;
           playLightningChargeReady();
-          showToast("🌀 양손 플라즈마 에너지파 생성!", "electric");
+          showToast("🌀 양손 플라즈마 에너지파 활성화!", "electric");
           break;
         case "telekinesis":
           if (state.stars.length === 0) {
@@ -2797,11 +3130,10 @@
             spawnStar(cx + 90, cy - 30, "염력 테스트");
           }
           state.demoEffectTimers.telekinesis = now + 3000;
-          showToast("🧲 핀치 염력 — 별이 손끝 궤도를 따라 움직입니다!");
+          showToast("🧲 핀치 염력 활성화 — 별이 궤도를 따라 이동합니다!");
           break;
         case "neonDraw": {
           state.demoEffectTimers.neonDraw = now + 3500;
-          // Draw an infinity / heart neon ribbon in midair
           const stroke = { points: [], hueOffset: (now * 0.1) % 360 };
           for (let i = 0; i <= 56; i++) {
             const t = (i / 56) * Math.PI * 2;
@@ -2811,18 +3143,18 @@
           }
           state.neonStrokes.push(stroke);
           playStarChime(5);
-          showToast("🖌️ 공중 네온 하트 라이트 페인팅!", "gold");
+          showToast("🖌️ 공중 네온 드로잉 활성화!", "gold");
           break;
         }
         case "headHalo":
           state.demoEffectTimers.headHalo = now + 3400;
           playHaloChord(true);
-          showToast("🎵 고개 기울기 사운드 마법진 오라 활성화!");
+          showToast("🎵 고개 기울기 사운드 마법진 활성화!");
           break;
         case "kaleidoscope":
           state.demoEffectTimers.kaleidoscope = now + 3400;
           playStarChime(7);
-          showToast("🌌 브이(✌️) 8방향 만화경 홀로그램 프리즘!");
+          showToast("🌌 브이(✌️) 만화경 홀로그램 활성화!");
           break;
       }
     }
@@ -3102,58 +3434,60 @@
     }
 
     function updateAndDrawAREffects(nowMs, timeSec) {
-      // 1) Update active star positions (smooth spring-like arrival)
-      const renderedPositions = [];
-      for (const star of state.stars) {
-        const dx = star.targetX - star.x;
-        const dy = star.targetY - star.y;
-        const dist = Math.hypot(dx, dy);
+      // 1) Update & render stars only while "stars" skill is enabled
+      if (isSkillEnabled("stars")) {
+        const renderedPositions = [];
+        for (const star of state.stars) {
+          const dx = star.targetX - star.x;
+          const dy = star.targetY - star.y;
+          const dist = Math.hypot(dx, dy);
 
-        star.x += dx * 0.085;
-        star.y += dy * 0.085;
-        star.scale += (1 - star.scale) * 0.12;
-        star.rotation += star.rotSpeed;
+          star.x += dx * 0.085;
+          star.y += dy * 0.085;
+          star.scale += (1 - star.scale) * 0.12;
+          star.rotation += star.rotSpeed;
 
-        if (dist > 6) {
-          star.trail.push({ x: star.x, y: star.y });
-          if (star.trail.length > 14) star.trail.shift();
-        } else if (star.trail.length > 0) {
-          star.trail.shift();
+          if (dist > 6) {
+            star.trail.push({ x: star.x, y: star.y });
+            if (star.trail.length > 14) star.trail.shift();
+          } else if (star.trail.length > 0) {
+            star.trail.shift();
+          }
+
+          const floatY = Math.sin(timeSec * 1.9 + star.floatPhase) * 6.5;
+          const floatX = Math.cos(timeSec * 1.2 + star.floatPhase) * 3.5;
+          renderedPositions.push({ x: star.x + floatX, y: star.y + floatY, star });
         }
 
-        const floatY = Math.sin(timeSec * 1.9 + star.floatPhase) * 6.5;
-        const floatX = Math.cos(timeSec * 1.2 + star.floatPhase) * 3.5;
-        renderedPositions.push({ x: star.x + floatX, y: star.y + floatY, star });
-      }
+        // 2) Draw constellation lines connecting stars in sequence
+        if (renderedPositions.length >= 2) {
+          ctx.save();
+          const isComplete = state.stars.length === MAX_STARS;
+          const lineAlpha = isComplete
+            ? 0.42 + Math.sin(timeSec * 3.5) * 0.12 + state.constellationFlash * 0.35
+            : 0.24;
 
-      // 2) Draw constellation lines connecting stars in sequence
-      if (renderedPositions.length >= 2) {
-        ctx.save();
-        const isComplete = state.stars.length === MAX_STARS;
-        const lineAlpha = isComplete
-          ? 0.42 + Math.sin(timeSec * 3.5) * 0.12 + state.constellationFlash * 0.35
-          : 0.24;
-
-        ctx.strokeStyle = isComplete
-          ? `rgba(255, 232, 163, ${Math.min(0.9, lineAlpha).toFixed(3)})`
-          : `rgba(186, 230, 253, ${lineAlpha.toFixed(3)})`;
-        ctx.lineWidth = isComplete ? 1.8 : 1.2;
-        ctx.setLineDash(isComplete ? [] : [5, 7]);
-        ctx.beginPath();
-        renderedPositions.forEach((pos, idx) => {
-          if (idx === 0) ctx.moveTo(pos.x, pos.y);
-          else ctx.lineTo(pos.x, pos.y);
-        });
-        if (isComplete) {
-          ctx.lineTo(renderedPositions[0].x, renderedPositions[0].y);
+          ctx.strokeStyle = isComplete
+            ? `rgba(255, 232, 163, ${Math.min(0.9, lineAlpha).toFixed(3)})`
+            : `rgba(186, 230, 253, ${lineAlpha.toFixed(3)})`;
+          ctx.lineWidth = isComplete ? 1.8 : 1.2;
+          ctx.setLineDash(isComplete ? [] : [5, 7]);
+          ctx.beginPath();
+          renderedPositions.forEach((pos, idx) => {
+            if (idx === 0) ctx.moveTo(pos.x, pos.y);
+            else ctx.lineTo(pos.x, pos.y);
+          });
+          if (isComplete) {
+            ctx.lineTo(renderedPositions[0].x, renderedPositions[0].y);
+          }
+          ctx.stroke();
+          ctx.restore();
         }
-        ctx.stroke();
-        ctx.restore();
-      }
 
-      // 3) Draw active glowing stars
-      for (const star of state.stars) {
-        drawGlowingStar(star, timeSec, 1);
+        // 3) Draw active glowing stars
+        for (const star of state.stars) {
+          drawGlowingStar(star, timeSec, 1);
+        }
       }
 
       // 4) Update & draw vanishing stars (sucking into fist)
@@ -3404,23 +3738,25 @@
 
     function drawLightningEffects(nowMs, timeSec) {
       // 1) Active camera hands: charging gauge OR full orbiting lightning vortex
-      for (const hand of state.detectedHands) {
-        if (hand.lightningCharged) {
-          drawOrbitingLightning(
-            hand.palmCanvas.x,
-            hand.palmCanvas.y,
-            hand.handRadius,
-            nowMs,
-            timeSec
-          );
-        } else if (hand.isFist && hand.lightningProgress >= 0.12) {
-          drawLightningChargeGauge(
-            hand.palmCanvas.x,
-            hand.palmCanvas.y,
-            hand.handRadius,
-            hand.lightningProgress,
-            timeSec
-          );
+      if (isSkillEnabled("lightning")) {
+        for (const hand of state.detectedHands) {
+          if (hand.lightningCharged) {
+            drawOrbitingLightning(
+              hand.palmCanvas.x,
+              hand.palmCanvas.y,
+              hand.handRadius,
+              nowMs,
+              timeSec
+            );
+          } else if (hand.isFist && hand.lightningProgress >= 0.12) {
+            drawLightningChargeGauge(
+              hand.palmCanvas.x,
+              hand.palmCanvas.y,
+              hand.handRadius,
+              hand.lightningProgress,
+              timeSec
+            );
+          }
         }
       }
 
@@ -4042,13 +4378,15 @@
             console.warn("HandLandmarker frame error:", err);
           }
         }
-        if (state.faceLandmarker) {
+        if (state.faceLandmarker && needsFaceTracking()) {
           try {
             const faceResult = state.faceLandmarker.detectForVideo(videoEl, nowMs);
             processFaceDetection(faceResult, nowMs);
           } catch (err) {
             console.warn("FaceLandmarker frame error:", err);
           }
+        } else {
+          state.face.detected = false;
         }
       }
 
@@ -4271,6 +4609,10 @@
 
     function toggleDemoLightning() {
       ensureAudioContext();
+      if (!isSkillEnabled("lightning")) {
+        showToast("⏸️ '주먹 3초 번개' 기능이 꺼져 있습니다. 기능 선택에서 켜 주세요.");
+        return;
+      }
       const dl = state.demoLightning;
       if (dl.phase === "idle") {
         if (state.stars.length > 0) {
@@ -4318,6 +4660,10 @@
 
     function triggerDemoFingerOpen() {
       ensureAudioContext();
+      if (!isSkillEnabled("stars")) {
+        showToast("⏸️ '손가락 별자리' 기능이 꺼져 있습니다. 기능 선택에서 켜 주세요.");
+        return;
+      }
       if (state.stars.length >= MAX_STARS) {
         showToast("✨ 이미 별 10개가 모두 생성되었습니다! 주먹으로 지워 보세요.", "gold");
         return;
@@ -4333,6 +4679,10 @@
 
     function triggerDemoFist() {
       ensureAudioContext();
+      if (!isSkillEnabled("fistClear")) {
+        showToast("⏸️ '주먹 별 초기화' 기능이 꺼져 있습니다. 기능 선택에서 켜 주세요.");
+        return;
+      }
       fingerCountPillEl.textContent = "펼친 손가락 0개";
       if (state.stars.length === 0) {
         showToast("✊ 지울 별이 없습니다. 먼저 손가락을 펼쳐 보세요.");
@@ -4393,6 +4743,18 @@
 
     btnSkillbookEl.addEventListener("click", () => setSkillbookOpen(!state.skillbookOpen));
     btnSkillbookCloseEl.addEventListener("click", () => setSkillbookOpen(false));
+    btnSkillsDefaultEl.addEventListener("click", () => applySkillPreset("default"));
+    btnSkillsAllOnEl.addEventListener("click", () => applySkillPreset("all"));
+    btnSkillsAllOffEl.addEventListener("click", () => applySkillPreset("none"));
+    btnQuickStarsEl.addEventListener("click", () => {
+      const nextOn = !isSkillEnabled("stars");
+      setSkillEnabled("stars", nextOn, true);
+      setSkillEnabled("fistClear", nextOn, true);
+      showToast(
+        nextOn ? "⭐ 기본 별자리·주먹 초기화 기능 켜짐" : "⏸️ 기본 별자리·주먹 초기화 기능 꺼짐",
+        nextOn ? "gold" : "rose"
+      );
+    });
     document.querySelectorAll(".skill-tab").forEach((tab) => {
       tab.addEventListener("click", () => {
         state.skillbookFilter = tab.dataset.cat;
@@ -4405,8 +4767,14 @@
       });
     });
     skillbookListEl.addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-try]");
-      if (btn) triggerSkillPreview(btn.dataset.try);
+      const toggleBtn = e.target.closest("[data-toggle]");
+      if (toggleBtn) {
+        const id = toggleBtn.dataset.toggle;
+        setSkillEnabled(id, !isSkillEnabled(id));
+        return;
+      }
+      const tryBtn = e.target.closest("[data-try]");
+      if (tryBtn) triggerSkillPreview(tryBtn.dataset.try);
     });
 
     // Keyboard shortcuts in demo mode (Space = finger open, F = fist clear, E = 3s lightning / explode)
@@ -4432,7 +4800,7 @@
 
     // Initialize UI & start 60fps render loop
     buildStarSlots();
-    renderSkillBook();
+    syncEnabledSkillsUI();
     resizeCanvas();
     initAmbientDust();
     updateStarCounterUI();
